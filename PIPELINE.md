@@ -1,6 +1,6 @@
 # Token Pipeline — Wie Design-Tokens von Figma in den Code kommen
 
-Dieses Dokument erklärt wie unser Token-System funktioniert — ohne technischen Jargon.
+Dieses Dokument erklärt, wie unser Token-System funktioniert — ohne technischen Jargon.
 Die Schritte für den Blazor-Build stehen in [MIGRATION.md](./MIGRATION.md).
 
 ---
@@ -11,8 +11,8 @@ Design Tokens sind **Design-Entscheidungen in einer Datei** — Farben, Abständ
 Schriftgrössen, Schatten und mehr. Sie werden einmal in Figma definiert und dann
 automatisch in Code-Dateien übersetzt, die Entwickler direkt verwenden können.
 
-Statt dass ein Entwickler manuell `#86bc46` als Farbe eintippt, verwendet er
-den Token `interactive-primary` — und der Token weiss, welche Farbe gemeint ist.
+Für den Hintergrund eines primären Buttons verwenden wir `interactive-primary`
+statt des festen Farbwerts `#365f10`. So bleibt die Farbe an einer Stelle definiert.
 
 Es gibt Tokens für Farben (Primitiv und Semantisch), Abstände, Rahmen,
 Schrift-Einstellungen (Desktop + Mobile), Schatten, einen Verlauf und die
@@ -45,10 +45,10 @@ Liste findest du im Blazor-Explorer unter `/foundations`.
          │
          ▼
   ┌──────────────┐
-  │  Code-Dateien │  CSS, JavaScript, Typdeklarationen und JSON
+  │  Code-Dateien │  Für Blazor: tokens.css und tokens.json
   └──────┬───────┘
          │
-         │  Werden verwendet von …
+         │  Der Explorer liest JSON, das NuGet-Paket liefert CSS.
          │
     ┌────┴────────────────┐
     ▼                     ▼
@@ -91,9 +91,10 @@ Danach werden die Änderungen im Explorer geprüft.
 
 ### Blazor-Explorer
 
-Die Seite `/foundations` zeigt die Werte aus `tokens.json`. Beim Erstellen der
-Blazor-Bibliothek werden `tokens.css` und die gemeinsamen Komponentenstile
-übernommen. Deshalb nach einer Änderung den Explorer neu bauen und starten.
+Die Seite `/foundations` liest die beim Build kopierte Datei `tokens.json`.
+Die Blazor-Bibliothek übernimmt die erzeugte `tokens.css` beim Build. Die
+Komponentenstile liegen direkt in der Bibliothek unter `wwwroot/css/`.
+Nach Änderungen den Explorer neu bauen und starten.
 
 Der Explorer ist unsere **Nachschlage-Seite** für das Design System. Er zeigt die Tokens
 visuell an — Farbpaletten, Schriftmuster, Abstandsskala, Schatten, Rahmen.
@@ -106,8 +107,9 @@ Designer und Entwickler finden hier:
 
 ### Produkte (z.B. MyCKW)
 
-Entwickler binden die `tokens.css` in ihr Projekt ein. Danach können sie Tokens
-als CSS-Variablen verwenden, z.B. `var(--interactive-primary)` für die Buttonfarbe.
+Blazor-Anwendungen laden aus dem NuGet-Paket zuerst `tokens.css`, dann `styles.css`.
+Danach können sie Tokens als CSS-Variablen verwenden, zum Beispiel
+`var(--interactive-primary)` für die Buttonfarbe.
 
 Bestehende Produkte erhalten Änderungen erst, wenn sie das aktualisierte NuGet-Paket
 übernehmen und die Anwendung neu bereitgestellt wird.
@@ -232,7 +234,7 @@ Die ausführliche Anleitung (Regeln für Icons, alle Werkzeuge, Dateiformate, Fe
 | **Wo werden Tokens definiert?**      | In Figma (Variables)                                                     |
 | **Wie kommen sie in den Code?**      | Export übernehmen und `pnpm tokens:sync` ausführen                       |
 | **Wo kann ich sie nachschlagen?**    | Im Explorer unter `/foundations`                                         |
-| **Was wenn sich eine Farbe ändert?** | Neu exportieren, Ausgaben erstellen und in beiden Ansichten prüfen       |
+| **Was tun bei einer Farbänderung?**  | Neu exportieren, neu bauen und im Explorer mit Figma vergleichen         |
 | **Warum zwei Ebenen?**               | Primitiv = Rohmaterial, Semantisch = Bedeutung. Flexibel und konsistent. |
 | **Ist Dark Mode möglich?**           | Noch nicht. Die Pipeline verarbeitet aktuell nur das helle Farbschema.   |
 | **Wie viele Tokens gibt es?**        | Ändert sich mit jedem Export; aktuelle Liste unter `/foundations`        |

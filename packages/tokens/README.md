@@ -2,7 +2,12 @@
 
 Run `pnpm --filter @ckwag/elements-tokens run build` to regenerate CSS from
 `tokens.json`. Use `pnpm tokens:sync` after replacing the Tokens Studio export.
-This private workspace is not distributed. Blazor apps load the NuGet assets
+This private workspace is not distributed. The Explorer reads `tokens.json` for
+its catalog; the library stages `dist/tokens.css` during the build. Do not edit
+the staged copy. After regenerating tokens, check the tracked changes in
+`dist/`, run `pnpm tokens:check`, then rebuild the Explorer.
+
+Blazor apps load the NuGet assets
 `_content/Ckw.Elements.Blazor/tokens.css` and then `_content/Ckw.Elements.Blazor/styles.css`.
 Use semantic tokens:
 

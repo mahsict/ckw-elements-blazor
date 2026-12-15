@@ -60,6 +60,12 @@ EditForm requires ValueExpression for explicit Value; @bind-Value supplies it.
 
 Checkbox null means indeterminate. Use distinct nonempty option values and a
 visible label or AccessibleLabel on every segment. Select supports @bind-Open
-and needs a browser with the Popover API. Do not log password contents.
+and needs a browser with the Popover API. With the closed trigger focused,
+typing opens the list and focuses a matching enabled option. Enter or Space
+selects it; Escape closes without committing. Set the bound value to null to
+restore the placeholder. Do not log password contents.
 Additional native attributes can set aria-* and data-*. Use Class for styling.
 See /components/{name} in the Explorer for live parameters and full examples.
+Use the family route for child components: /components/Card for CardHeader,
+/components/Checkbox for CheckboxGroup and /components/KeyValueList for KeyValueItem.
+The source view shows the embedded Razor file, not live playground settings.

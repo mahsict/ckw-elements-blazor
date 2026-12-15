@@ -2,14 +2,26 @@
 
 Native Razor components, form controls, SVG icons and design tokens for .NET 10
 and 11 Blazor Web Apps using Interactive Server. This preview does not target
-WebAssembly or Auto. Use the local Explorer for playgrounds and example source.
+WebAssembly or Auto. The package includes the component CSS and browser module.
+The local Explorer is a separate example app, not a runtime dependency.
 
 ## Application setup
 
 After [installation](#installation), set `InteractiveServer` at the application's
 render boundary (for example, on `Routes` and `HeadOutlet` in `App.razor`).
-The host must register interactive server services and endpoints and serve static
-web assets. The components do not select a render mode themselves.
+In `Program.cs`, check that the host has the following registrations. Keep
+the existing middleware and avoid duplicating registrations in a configured app:
+
+```csharp
+// Before builder.Build()
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+// Before app.Run()
+app.MapStaticAssets();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+```
+
+The components do not select a render mode themselves.
 Add the namespaces to `_Imports.razor` or use them directly on an interactive page:
 
 ```razor
@@ -42,7 +54,7 @@ with Popover API support.
 
 ## Installation
 
-Use the version listed in GitHub Packages, not nuget.org.
+Install from GitHub Packages, not nuget.org.
 The feed requires authentication even for public packages: use a
 personal access token (classic) with `read:packages`. Reference it from
 `nuget.config` through environment variables instead of storing the token:
@@ -67,5 +79,7 @@ With both environment variables set, run from your app directory:
 dotnet add package Ckw.Elements.Blazor --prerelease
 ```
 
-Alternatively, use the absolute path to the folder containing a locally built
-`.nupkg` as `--source`. See the [source build and migration guide](https://github.com/mahsict/ckw-elements-blazor/blob/feat/blazor-port/MIGRATION.md).
+For a reproducible install, replace `--prerelease` with `--version` followed by
+the exact version shown in GitHub Packages. For local builds, pass the absolute
+path to the folder containing the `.nupkg` as `--source`. See the
+[source build and migration guide](https://github.com/mahsict/ckw-elements-blazor/blob/feat/blazor-port/MIGRATION.md).

@@ -1,5 +1,7 @@
 <section id="playground">
     <h2>Playground</h2>
+    <p>Fokussiere das geschlossene Feld und tippe «d». Die Liste öffnet sich und der Fokus wechselt zu Deutschland.
+        Mit Enter übernimmst du die Auswahl, mit Escape schliesst du die Liste ohne Änderung.</p>
     <div class="controls">
         <label>Beschriftung <input @bind="label" @bind:event="oninput" /></label>
         <label>Platzhalter <input @bind="hint" /></label>
@@ -22,7 +24,7 @@
     <Select Label="Reiseland" Options="countries" Optional ShowInfo OnInfoClick="@(() => help = !help)">
         <Description>Nur verfügbare Länder sind wählbar.</Description>
     </Select>
-    @if (help) { <p>Tippe den Anfangsbuchstaben, um eine Option zu suchen.</p> }
+    @if (help) { <p>Tippe die ersten Buchstaben des Landes. Die Suche überspringt deaktivierte Optionen.</p> }
 </section>
 <section id="controlled"><h2>Gebundener Wert</h2>
     <Select Label="Lieferland" Options="countries" @bind-Value="destination" />

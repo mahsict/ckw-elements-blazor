@@ -1,9 +1,20 @@
 # Release Process
 
 This fork distributes **`Ckw.Elements.Blazor` previews via GitHub Packages**.
-The publish job succeeded for `blazor-v0.1.0-preview.2`. See
-[consumer setup](./MIGRATION.md#consumer-setup) to install it. A tag on its own
-does not prove that a package was published.
+The publish job succeeded for `blazor-v0.1.0-preview.3`. This preview adds
+keyboard search to a closed `Select` and moves component styles into the Razor
+library. The [Explorer and migration changes](./.changeset/blazor-cutover.md)
+are part of the same source revision. The Explorer is not part of the package.
+
+After [configuring the feed](./MIGRATION.md#consumer-setup), pin that version
+from the consuming project directory:
+
+```sh
+dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.3
+```
+
+For a newer tag, confirm the publish job succeeded before using its version.
+The local Explorer and a successful CI build are not evidence of publication.
 
 ## Blazor Preview Package
 
@@ -28,7 +39,10 @@ git push origin "refs/tags/blazor-v$version:refs/tags/blazor-v$version"
 ```
 
 `.github/workflows/publish-blazor.yml` checks the tag against the project,
-checks assets, builds and tests on both runtimes, and packs the tested binaries.
+checks Razor icons and CSS variables, builds and tests on both runtimes, and
+packs the tested binaries. Before upload, `scripts/check-blazor-package.sh`
+checks both assemblies, README and license files, compares the packaged CSS and
+JS module with their sources, and rejects documentation fonts and images.
 Only the publish job gets `packages: write`. It uses the automatic `GITHUB_TOKEN`
 to push the exact artifact to `https://nuget.pkg.github.com/mahsict/index.json`.
 Confirm the publish job succeeded before installing from the feed. Never move a

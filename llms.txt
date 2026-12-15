@@ -10,16 +10,25 @@ The Razor Class Library contains all components, design styles and generated ico
 - Configure Interactive Server in the host. Load `_content/Ckw.Elements.Blazor/tokens.css` before `_content/Ckw.Elements.Blazor/styles.css`. Do not also load npm CSS.
 - Import `Ckw.Elements.Blazor` and `Ckw.Elements.Blazor.Icons` in `_Imports.razor`.
 - Use PascalCase parameters and Razor fragments. For forms prefer `@bind-Value`; use `DefaultValue` for internal state. Checkbox values are nullable booleans.
-- Check `src/Ckw.Elements.Blazor/Components`, `Forms` and the local Explorer in `apps/Ckw.Elements.Explorer`. See `AGENTS.md` for bUnit and Playwright checks.
+- Check `src/Ckw.Elements.Blazor/Components`, `src/Ckw.Elements.Blazor/Forms` and the local Explorer in `apps/Ckw.Elements.Explorer`. See `AGENTS.md` for bUnit and Playwright checks.
 
 ```razor
 <InputField Label="Name" @bind-Value="name" />
-<Button Variant="ButtonVariant.Primary" Type="submit">Save</Button>
+<Button Variant="ButtonVariant.Primary" OnClick="Clear">Clear</Button>
 
 @code {
     private string? name;
+    private void Clear() => name = null;
 }
 ```
+
+## Local Explorer
+
+Run `dotnet run --project apps/Ckw.Elements.Explorer -f net11.0 --launch-profile http` from the repository root.
+At http://localhost:5261 use `/components/Select` for a playground, Razor source and parameter tables.
+Use `/icons` for snippets and `/foundations` for token names and typography.
+The Explorer serves `/llms-full.txt`, `/DESIGN.md`, `/ckw-components.md` and `/ckw-prototyping.md`.
+The other paths below are repository paths, not Explorer routes.
 
 ## Repository Resources
 

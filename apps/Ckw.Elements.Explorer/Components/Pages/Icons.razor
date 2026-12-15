@@ -1,6 +1,9 @@
 @page "/icons"
 <PageTitle>CKW Icons</PageTitle>
 <h1>Icons</h1>
+<p>Suche nach dem Icon-Namen oder der Razor-Komponente, zum Beispiel <code>search</code> oder <code>IconSearch</code>.
+    Importiere <code>Ckw.Elements.Blazor.Icons</code>, um den kopierten Code zu verwenden.
+    Für ein Icon mit eigener Bedeutung ergänze einen Titel, zum Beispiel <code>&lt;IconSearch Title="Suchen" /&gt;</code>.</p>
 <label for="icon-search">Icons suchen</label>
 <input id="icon-search" type="search" @bind="search" @bind:event="oninput" />
 <p>@Filtered.Count() Icons</p>

@@ -14,12 +14,12 @@ Use the SDK selected by `global.json`. Run `dotnet build Ckw.Elements.Blazor.sln
 Browser tests (Playwright + axe, real Kestrel host):
 `CKW_BROWSER_CHANNEL=chrome dotnet test tests/Ckw.Elements.Blazor.BrowserTests -c Release`.
 `pnpm icons:check` verifies generated Razor icons and Figma mappings, and
-`node scripts/check-css-vars.mjs` also checks the Blazor-only CSS against tokens.
+`node scripts/check-css-vars.mjs` checks library and Explorer CSS against tokens and local definitions.
 CI job `blazor` (`.github/workflows/ci.yml`) runs all of these plus `dotnet format --verify-no-changes`.
 Do not edit `src/Ckw.Elements.Blazor/Icons/Generated` by hand.
 
 Run `dotnet run --project apps/Ckw.Elements.Explorer -f net11.0 --launch-profile http`
-to inspect `/`, `/usage`, `/icons` and `/foundations` at `http://localhost:5261`.
+to inspect `/`, `/components/{Name}`, `/usage`, `/icons` and `/foundations` at `http://localhost:5261`.
 Preserve `InteractiveServer` at the host boundary. Follow `CkwComponent`,
 `Forms/FieldControl.cs` and the existing Razor components for `ChildContent`,
 PascalCase parameters, `@bind-Value` and `EditForm` integration. Add native playgrounds
@@ -44,8 +44,8 @@ triggers `.github/workflows/publish-blazor.yml` for GitHub Packages (see `RELEAS
 | Consumer-facing agent docs       | `llms.txt`, `llms-full.txt`, `skills/*.md`          |
 
 When docs disagree, the code wins: `src/`, `apps/`, `tests/`, `*.csproj`, `global.json`,
-`packages/*/src`, `package.json` files and `.github/workflows/*`.
-Fix the stale doc in the same pull request (see [Keeping Docs in Sync](#keeping-docs-in-sync)).
+`packages/tokens/`, `packages/icons/`, `scripts/`, manifests and `.github/workflows/*`.
+Fix the stale doc in the same pull request.
 
 ## Conventions
 
@@ -59,9 +59,18 @@ Fix the stale doc in the same pull request (see [Keeping Docs in Sync](#keeping-
 - Node 22+ and pinned pnpm are internal tooling only. Use `pnpm install --frozen-lockfile`,
   `pnpm assets:build`, `pnpm format:check`, `pnpm tokens:check`, `pnpm icons:check`
   and `pnpm figma:parse`. Keep a single `pnpm-lock.yaml`. Never edit SVG paths by hand.
-- Keep the root docs and `skills/` in sync with code. The Explorer serves those
-  sources directly; do not maintain duplicate copies. Update `figma/` templates
-  for component API changes, and record consumer-facing changes in `.changeset/`.
 - Check `dotnet format Ckw.Elements.Blazor.slnx --verify-no-changes`, pack using
   `dotnet pack src/Ckw.Elements.Blazor -c Release -o artifacts/packages` and run
   `bash scripts/check-blazor-package.sh`. Do not deploy the Explorer.
+
+## Keeping docs in sync
+
+- Update `README.md`, `MIGRATION.md`, the package README, `llms*.txt` and `skills/`
+  when the corresponding setup or API changes. Update `figma/` templates for
+  component API changes and record consumer-facing changes in `.changeset/`.
+- The Explorer build copies `DESIGN.md`, `llms*.txt` and the guides in `skills/`
+  to its output `Data/` directory. `Program.cs` exposes an explicit list of
+  document names at the site root. Edit the originals, then rebuild to verify.
+- `Components/Examples/*.razor` files are compiled and embedded for the source
+  view. Keep section IDs in sync with `ExplorerTests.cs`. Register child types
+  with their family in `ExampleCatalog.cs` so search and parameter tables include them.

@@ -18,7 +18,8 @@
 **`Ckw.Elements.Blazor`** is a native Razor Class Library. The package includes
 components, icons, styles and design tokens. The local Blazor Explorer provides
 interactive playgrounds, accessible examples, their Razor source and parameter tables.
-Preview versions are available from GitHub Packages.
+Install a preview from GitHub Packages to use the library in an app, or run the
+Explorer from source to try it without configuring a package feed.
 
 ### Use the NuGet preview
 
@@ -28,6 +29,9 @@ Run this from your app directory. You do not need Node, npm packages or React.
 ```sh
 dotnet add package Ckw.Elements.Blazor --prerelease
 ```
+
+`--prerelease` allows NuGet to select a preview. To reproduce a specific build,
+replace it with `--version` and the published version from [RELEASE.md](./RELEASE.md).
 
 Load the package styles in `Components/App.razor`, in this order:
 
@@ -64,9 +68,23 @@ cd ckw-elements-blazor
 dotnet run --project apps/Ckw.Elements.Explorer -f net11.0 --launch-profile http
 ```
 
-Open [localhost:5261](http://localhost:5261) for examples, `/usage` for setup,
-`/foundations` for tokens and `/icons` for the searchable catalog.
-Use `-f net10.0` if you have the .NET 10 runtime. For both test suites and asset regeneration, see [Build and local explorer](./MIGRATION.md#build-and-local-explorer).
+Open [localhost:5261](http://localhost:5261). The Explorer runs the checked-out
+source, which may differ from the published preview. Use `-f net10.0` with the
+.NET 10 runtime. See [MIGRATION.md](./MIGRATION.md#build-and-local-explorer)
+for both test suites and asset regeneration.
+
+### Explore the library
+
+- [Components](http://localhost:5261/): search by name or description, including
+  child components such as `CardHeader`. Try the [form with validation](http://localhost:5261/#forms).
+- [Select playground](http://localhost:5261/components/Select#playground): focus
+  the closed field, type `d` and press Enter to select Deutschland. Open
+  **Razor-Code** to copy the complete example file, not a snapshot of your settings.
+- [Icons](http://localhost:5261/icons): search by SVG name or Razor type and copy a snippet.
+- [Design tokens](http://localhost:5261/foundations): filter by group or path and
+  compare the desktop and mobile type scales using your own sample text.
+- [Usage](http://localhost:5261/usage): find installation instructions, design
+  guidance and plain-text resources for coding assistants.
 
 ## Components
 
@@ -77,8 +95,9 @@ Use `-f net10.0` if you have the .NET 10 runtime. For both test suites and asset
 | Composition            | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `KeyValueList`, `KeyValueItem` |
 | Forms and choices      | `InputField`, `PasswordInput`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Select`, `SegmentedControl`            |
 
-Search by component name on the home page or open `/components/Button` directly.
-The home page includes a working `EditForm` example. No Explorer deployment is required.
+Each family has a `/components/{Name}` page. For example, the
+[Card parameter tables](http://localhost:5261/components/Card#parameters)
+include the header, title, description, content and footer.
 
 ## Token Architecture
 
@@ -103,7 +122,9 @@ Tokens are organized in two layers:
 - **Primitive** — Raw values for colors, spacing, radii and other design decisions
 - **Semantic** — Purpose-driven references (`--interactive-primary`, `--text-secondary`, etc.)
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for full pipeline details.
+The NuGet package includes the generated token CSS, not the internal JavaScript
+exports. Component styles live in the [Razor library](./src/Ckw.Elements.Blazor/wwwroot/css).
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the asset pipeline.
 
 ## Contributing
 

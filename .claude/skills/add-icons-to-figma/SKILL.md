@@ -120,19 +120,17 @@ only needed for custom-drawn icons.
 ## Sync to code (when the maintainer asks: "sync to code", "ins Repo uebernehmen")
 
 Moves the finished icons from Figma into the repo as SVG sources. Only icons whose index row has status **Ready**
-are exported. Everything runs from the root of the `ckw-elements` checkout. The repo pipeline is
+are exported. Everything runs from the root of the `ckw-elements-blazor` checkout. The repo pipeline is
 described for humans in `packages/icons/CONTRIBUTING.md` (keep it in sync when you change this skill or the scripts)
 and in `ARCHITECTURE.md`. After SVG or alias changes run `pnpm icons:generate`
 and `pnpm icons:check` to update and verify Razor and Code Connect.
 
-The GitHub Action "Icons sync" (`.github/workflows/icons-sync.yml`) runs every
-night, reads the _Ready_ rows through the Figma REST API (`packages/icons/sync-from-figma.mjs`) and opens or updates
-one pull request (`chore/icons-sync`) that a developer reviews and merges. So after placing icons, tell the
-maintainer: the icons arrive as a pull request with the next nightly run, or right away with Actions › Icons sync ›
-Run workflow.
+The GitHub Action "Icons sync" (`.github/workflows/icons-sync.yml`) reads _Ready_ rows through the Figma REST API
+and opens or updates `chore/icons-sync` when files change. Scheduled runs use the default branch. While the Blazor
+port is on a separate branch, check the workflow revision before relying on it for Razor output.
 
 When the maintainer wants it now and locally, run `pnpm icons:sync --dry-run` to show the report, then `pnpm icons:sync`
-(writes SVGs, aliases for renames, `src/`, `.changeset/icons-sync.md`; commits nothing). It needs a Figma token
+(writes SVGs, aliases, Razor icons, Code Connect mappings and `.changeset/icons-sync.md`; commits nothing). It needs a Figma token
 (`FIGMA_ACCESS_TOKEN` or the Keychain entry from `pnpm figma:token`). The sync never deletes an icon: anything listed
 under "Needs attention" (gone from Figma without rename, export problems) needs the maintainer's decision.
 
