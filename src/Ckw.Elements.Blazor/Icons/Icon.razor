@@ -1,0 +1,17 @@
+@namespace Ckw.Elements.Blazor.Icons
+@inherits IconBase
+<DynamicComponent Type="@ComponentType" Parameters="@Parameters" />
+@code {
+    /// <summary>Canonical icon name or supported deprecated alias.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    private Type ComponentType => IconCatalog.Components.TryGetValue(
+        IconCatalog.Aliases.GetValueOrDefault(Name) ?? Name, out var type)
+        ? type : throw new ArgumentException($"Unknown CKW icon '{Name}'.", nameof(Name));
+    private IDictionary<string, object> Parameters => new Dictionary<string, object>
+    {
+        [nameof(Title)] = Title!,
+        [nameof(Size)] = Size,
+        [nameof(Class)] = Class!,
+        [nameof(AdditionalAttributes)] = AdditionalAttributes!,
+    };
+}

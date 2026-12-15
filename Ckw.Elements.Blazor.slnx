@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/apps/">
+    <Project Path="apps/Ckw.Elements.Explorer/Ckw.Elements.Explorer.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Ckw.Elements.Blazor/Ckw.Elements.Blazor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ckw.Elements.Blazor.BrowserTests/Ckw.Elements.Blazor.BrowserTests.csproj" />
+    <Project Path="tests/Ckw.Elements.Blazor.Tests/Ckw.Elements.Blazor.Tests.csproj" />
+  </Folder>
+</Solution>

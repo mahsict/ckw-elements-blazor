@@ -1,0 +1,77 @@
+@inherits FieldControl<string?>
+<div class="@FieldClasses("ckw-input-field", "ckw-select")">
+    <FieldFrame Field="this">
+        <div class="ckw-input-field__outer">
+            <button @attributes="AdditionalAttributes" @ref="Element" id="@InputId" type="button" class="ckw-input-field__inner ckw-select__trigger" role="combobox" aria-expanded="@(IsOpen ? "true" : "false")" aria-haspopup="listbox" aria-controls="@($"{InputId}-list")" aria-required="@(Required ? "true" : null)" aria-invalid="@(Invalid ? "true" : Attribute("aria-invalid"))" aria-describedby="@DescribedBy" disabled="@IsDisabled" data-state="@(IsOpen ? "open" : "closed")" data-placeholder="@(Selected is null ? "" : null)" @onclick="() => RequestOpen(!IsOpen)">
+                <span class="ckw-select__value">@(Selected?.Label ?? Placeholder)</span>
+                <span class="ckw-select__chevron" aria-hidden="true"><IconChevronDown Size="20" /></span>
+            </button>
+        </div>
+        <div id="@($"{InputId}-list")" class="ckw-select__content ckw-blazor-select__content" role="listbox" aria-label="@(Attribute("aria-label") ?? Label)" aria-labelledby="@(Attribute("aria-labelledby") ?? (Label is not null || LabelContent is not null ? $"{InputId}-label" : null))" popover="manual">
+            <div class="ckw-select__viewport">
+                @foreach (var option in Options)
+                {
+                    <div @key="option.Value" class="ckw-select__item" role="option" aria-selected="@(option.Value == CurrentValue ? "true" : "false")" aria-disabled="@(option.Disabled ? "true" : null)" data-disabled="@(option.Disabled ? "" : null)" data-value="@option.Value" tabindex="-1" @onclick="() => ChooseFromBrowser(option.Value)">
+                        <span>@option.Label</span>
+                        @if (option.Value == CurrentValue) { <span class="ckw-select__check" aria-hidden="true"><IconCheck Size="20" /></span> }
+                    </div>
+                }
+            </div>
+        </div>
+        <select class="ckw-blazor-native-field" tabindex="-1" aria-hidden="true" name="@Name" form="@Form" required="@Required" disabled="@IsDisabled" value="@CurrentValue" data-ckw-validation>
+            <option value="" selected="@string.IsNullOrEmpty(CurrentValue)"></option>
+            @foreach (var option in Options) { <option value="@option.Value" selected="@(option.Value == CurrentValue)" disabled="@option.Disabled">@option.Label</option> }
+        </select>
+    </FieldFrame>
+</div>
+@code {
+    /// <summary>Choices with unique, nonempty values; empty represents no selection.</summary>
+    [Parameter] public IReadOnlyList<SelectOption> Options { get; set; } = [];
+    /// <summary>Text shown without a selection.</summary>
+    [Parameter] public string Placeholder { get; set; } = "Bitte wählen";
+    /// <summary>Parent-owned popup visibility.</summary>
+    [Parameter] public bool Open { get; set; }
+    /// <summary>Requested popup visibility changes.</summary>
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// <summary>Initial popup visibility when unbound.</summary>
+    [Parameter] public bool DefaultOpen { get; set; }
+    private bool ownedOpen;
+    private bool initialized;
+    private bool internalOpen;
+    private bool IsOpen => !IsDisabled && (ownedOpen ? Open : internalOpen);
+    private SelectOption? Selected => Options.FirstOrDefault(o => o.Value == CurrentValue);
+    /// <inheritdoc />
+    public override async Task SetParametersAsync(ParameterView parameters)
+    {
+        ownedOpen = parameters.TryGetValue<bool>(nameof(Open), out _);
+        await base.SetParametersAsync(parameters);
+        if (!initialized) { internalOpen = DefaultOpen; initialized = true; }
+    }
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Options.Any(o => string.IsNullOrEmpty(o.Value)) || Options.Select(o => o.Value).Distinct().Count() != Options.Count)
+            throw new ArgumentException("Select values must be unique and nonempty; use Placeholder for no selection.", nameof(Options));
+    }
+    /// <summary>Requests an open-state change from browser keyboard or dismissal handling.</summary>
+    [JSInvokable]
+    public async Task RequestOpen(bool open)
+    {
+        if (IsDisabled && open) return;
+        if (!ownedOpen) internalOpen = open;
+        await OpenChanged.InvokeAsync(open);
+        await InvokeAsync(StateHasChanged);
+    }
+    /// <summary>Commits an enabled choice requested by the browser.</summary>
+    [JSInvokable]
+    public async Task ChooseFromBrowser(string value)
+    {
+        if (IsDisabled || !Options.Any(o => o.Value == value && !o.Disabled)) return;
+        await SetValueAsync(value);
+        await RequestOpen(false);
+    }
+    /// <inheritdoc />
+    protected override ValueTask SynchronizeBrowserAsync() =>
+        InvokeBrowserAsync("syncSelect", Element, IsOpen, CurrentValue);
+}

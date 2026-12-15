@@ -1,0 +1,69 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Text <input @bind="text" @bind:event="oninput" /></label>
+        <label>Variante <select @bind="variant">@foreach (var v in Enum.GetValues<TextLinkVariant>()) { <option>@v</option> }</select></label>
+        <label>Grösse <select @bind="size">@foreach (var s in sizes) { <option>@s</option> }</select></label>
+        <label><input type="checkbox" @bind="external" /> Extern</label>
+        <label><input type="checkbox" @bind="leading" /> Icon links</label>
+        <label><input type="checkbox" @bind="trailing" /> Icon rechts</label>
+    </div>
+    <TextLink Href="@(external ? "https://www.ckw.ch/" : "usage")" External="external" Variant="variant" Size="size"
+              LeadingIcon="@(leading ? back : null)" TrailingIcon="@(trailing ? arrow : null)">@(string.IsNullOrWhiteSpace(text) ? "Link" : text)</TextLink>
+</section>
+<section id="basic"><h2>Standard</h2><TextLink Href="usage" TrailingIcon="arrow">Weiter</TextLink></section>
+<section id="variants"><h2>Varianten</h2>
+    <TextLink Href="icons">Icons</TextLink> · <TextLink Href="usage" Variant="TextLinkVariant.Inline">Anleitung</TextLink>
+</section>
+<section id="sizes"><h2>Grössen</h2>
+    @foreach (var s in sizes) { <TextLink Href="usage" Size="s" TrailingIcon="arrow">@s</TextLink> }
+</section>
+<section id="states"><h2>Zustände</h2>
+    @foreach (var v in Enum.GetValues<TextLinkVariant>())
+    {
+        <div class="example-row">
+            <TextLink Href="usage" Variant="v">@v</TextLink>
+            <TextLink Href="usage" Variant="v" Class="ckw-text-link--state-hover">Hover</TextLink>
+            <TextLink Href="usage" Variant="v" Class="ckw-text-link--state-focus-visible">Fokus</TextLink>
+        </div>
+    }
+</section>
+<section id="icons"><h2>Icons</h2>
+    <TextLink Href="./" LeadingIcon="back">Zurück</TextLink>
+    <TextLink Href="usage" TrailingIcon="arrow">Weiter</TextLink>
+    <TextLink Href="icons"><LeadingIcon><IconDownload /></LeadingIcon><ChildContent>Icons</ChildContent></TextLink>
+    <TextLink Href="https://www.ckw.ch/" External>CKW</TextLink>
+</section>
+<section id="in-text"><h2>Im Fliesstext</h2>
+    <p>Weitere Informationen in der <TextLink Href="usage" Variant="TextLinkVariant.Inline">Anleitung</TextLink>
+        oder bei <TextLink Href="https://www.ckw.ch/" External Variant="TextLinkVariant.Inline">CKW</TextLink>.</p>
+</section>
+<section id="as-child"><h2>Router-Link</h2>
+    <TextLink Href="icons">
+        <ChildContent>Zum Icon-Katalog</ChildContent>
+        <LinkTemplate Context="link"><NavLink @attributes="link.Attributes">@link.ChildContent</NavLink></LinkTemplate>
+    </TextLink>
+</section>
+<section id="all-variants"><h2>Alle Kombinationen</h2>
+    @foreach (var s in sizes)
+    {
+        <div class="example-row">
+            <TextLink Href="usage" Size="s">@s</TextLink>
+            <TextLink Href="usage" Size="s" LeadingIcon="back">@s</TextLink>
+            <TextLink Href="usage" Size="s" TrailingIcon="arrow">@s</TextLink>
+            <TextLink Href="https://www.ckw.ch/" Size="s" External>@s</TextLink>
+        </div>
+    }
+    <TextLink Href="usage" Variant="TextLinkVariant.Inline">Inline</TextLink>
+    <TextLink Href="https://www.ckw.ch/" External Variant="TextLinkVariant.Inline">Inline extern</TextLink>
+</section>
+
+@code {
+    private static readonly TextLinkSize[] sizes = Enum.GetValues<TextLinkSize>();
+    private TextLinkVariant variant;
+    private TextLinkSize size;
+    private bool leading, trailing = true, external;
+    private string text = "Mehr erfahren";
+    private RenderFragment back => @<IconArrowLeft />;
+    private RenderFragment arrow => @<IconArrowRight />;
+}

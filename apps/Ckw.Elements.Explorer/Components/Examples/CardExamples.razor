@@ -1,0 +1,47 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Titel <input @bind="title" @bind:event="oninput" /></label>
+        <label>Innenabstand <select @bind="padding">@foreach (var p in Enum.GetValues<CardPadding>()) { <option>@p</option> }</select></label>
+        <label><input type="checkbox" @bind="link" /> Verlinkt</label>
+        <label><input type="checkbox" @bind="chevron" /> Pfeil</label>
+        <label><input type="checkbox" @bind="icon" /> Icon</label>
+        <label><input type="checkbox" @bind="description" /> Beschreibung</label>
+    </div>
+    <Card Href="@(link ? "usage" : null)" Padding="padding" ShowChevron="chevron">
+        <CardHeader Icon="@(icon ? calendar : null)">
+            <CardTitle>@title</CardTitle>
+            @if (description) { <CardDescription>Letzte Abrechnungsperiode</CardDescription> }
+        </CardHeader>
+        <CardContent>250 kWh</CardContent>
+    </Card>
+</section>
+<section id="static"><h2>Statische Karte</h2>
+    <Card><CardHeader><CardTitle>Rechnung</CardTitle></CardHeader><CardContent>@invoice</CardContent></Card>
+</section>
+<section id="interactive"><h2>Verlinkte Karte</h2>
+    <Card Href="usage"><CardHeader><CardTitle>Verbrauch</CardTitle><CardDescription>250 kWh</CardDescription></CardHeader></Card>
+    <Card Href="usage" ShowChevron="false"><CardHeader><CardTitle>Verbrauch ohne Pfeil</CardTitle></CardHeader></Card>
+</section>
+<section id="icon"><h2>Mit Icon</h2><Card><CardHeader Icon="calendar"><CardTitle>Zeitraum</CardTitle></CardHeader></Card></section>
+<section id="padding"><h2>Innenabstände</h2>
+    @foreach (var p in Enum.GetValues<CardPadding>()) { <Card Padding="p"><CardContent>@p</CardContent></Card> }
+</section>
+<section id="composition"><h2>Aufbau mit Aktionen</h2>
+    <Card Padding="CardPadding.Large">
+        <CardHeader Icon="calendar"><CardTitle>Abrechnung</CardTitle><CardDescription>Strombezug</CardDescription></CardHeader>
+        <CardContent>@invoice</CardContent>
+        <CardFooter><Button Href="usage">Details ansehen</Button></CardFooter>
+    </Card>
+</section>
+
+@code {
+    private string title = "Verbrauch";
+    private CardPadding padding;
+    private bool link, chevron = true, icon = true, description = true;
+    private RenderFragment calendar => @<IconCalendar />;
+    private RenderFragment invoice => @<KeyValueList>
+        <KeyValueItem><Label>Strom</Label><ChildContent>CHF 75.00</ChildContent></KeyValueItem>
+        <KeyValueItem Total><Label>Total</Label><ChildContent>CHF 75.00</ChildContent></KeyValueItem>
+    </KeyValueList>;
+}

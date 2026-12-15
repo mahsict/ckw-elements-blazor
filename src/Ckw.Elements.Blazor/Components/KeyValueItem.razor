@@ -1,0 +1,13 @@
+@inherits CkwComponent
+<div @attributes="AdditionalAttributes" @ref="Element" class="@Classes("ckw-key-value-item", Total ? "ckw-key-value-item--total" : null)">
+    <dt class="ckw-key-value-item__label">@Label</dt>
+    <dd class="ckw-key-value-item__value">@ChildContent</dd>
+</div>
+@code {
+    /// <summary>Term being described.</summary>
+    [Parameter] public RenderFragment? Label { get; set; }
+    /// <summary>Value content.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Emphasizes a total row.</summary>
+    [Parameter] public bool Total { get; set; }
+}

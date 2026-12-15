@@ -1,0 +1,33 @@
+@page "/usage"
+<PageTitle>Blazor verwenden</PageTitle>
+<h1>Verwendung</h1>
+<p>Die Preview unterstützt Blazor Interactive Server unter .NET 10 und 11, nicht WebAssembly oder Auto. Deine Anwendung benötigt weder Node.js noch React.</p>
+<h2>Paket installieren</h2>
+<p>Richte den authentifizierten NuGet-Feed <code>https://nuget.pkg.github.com/mahsict/index.json</code> wie in <code>MIGRATION.md</code> beschrieben ein. Führe danach im Projektordner diesen Befehl aus:</p>
+<pre><code>dotnet add package Ckw.Elements.Blazor --prerelease</code></pre>
+<p>Für eine bestimmte Preview ersetze <code>--prerelease</code> durch <code>--version</code> und die veröffentlichte Versionsnummer.
+    Für ein lokales Paket gib zusätzlich mit <code>--source</code> den Ordner mit der <code>.nupkg</code>-Datei an.</p>
+<h2>Komponenten einbinden</h2>
+<p>Aktiviere in <code>Program.cs</code> die Serverinteraktivität und die Bereitstellung statischer Dateien.
+    Setze in <code>App.razor</code> den Rendermodus von <code>Routes</code> und <code>HeadOutlet</code> auf <code>InteractiveServer</code>.
+    Lade im Seitenkopf zuerst die Design-Tokens und danach die Komponentenstile:</p>
+<pre><code>&lt;link rel="stylesheet" href="_content/Ckw.Elements.Blazor/tokens.css" /&gt;
+&lt;link rel="stylesheet" href="_content/Ckw.Elements.Blazor/styles.css" /&gt;</code></pre>
+<p>Importiere die Bibliothek in <code>_Imports.razor</code> oder direkt auf der interaktiven Seite. Mit <code>@("@bind-Value")</code> bindest du ein Feld an eine Variable:</p>
+<pre><code>@@using Ckw.Elements.Blazor
+&lt;InputField Label="Name" @@bind-Value="name" /&gt;
+@@code { private string? name; }</code></pre>
+<p>Die Icons findest du im Namespace <code>Ckw.Elements.Blazor.Icons</code>. Für Gotham benötigst du separat lizenzierte Schriftdateien.</p>
+<h2>Entwickeln und dokumentieren</h2>
+<p>Wähle eine <a href="./">Komponente</a> und probiere die Parameter im Playground aus.
+    Unter «Razor-Code» kannst du die vollständige Beispieldatei kopieren. Die Parametertabellen zeigen auch die zugehörigen Unterkomponenten.
+    Benenne alle interaktiven Elemente, prüfe die Tastaturbedienung und verwende <a href="foundations">semantische Tokens</a>
+    statt eigener Farbwerte. Für Anwendungen mit CSS-Layern ersetze beide Stylesheets durch
+    <code>tokens.layered.css</code> und <code>styles.layered.css</code>.</p>
+<p><a href="DESIGN.md">Designregeln</a> · <a href="llms.txt">Hinweise für KI-Assistenten</a> ·
+    <a href="llms-full.txt">API-Leitfaden</a> · <a href="ckw-components.md">Komponenten verwenden</a> ·
+    <a href="ckw-prototyping.md">Prototypen erstellen</a></p>
+<h2 id="releases">Releases</h2>
+<p>Der Explorer zeigt den lokalen Quellstand, nicht zwingend die letzte über GitHub Packages verfügbare Preview.
+    Der Workflow prüft die Version, testet beide .NET-Zielplattformen und kontrolliert den Paketinhalt vor dem Hochladen.
+    Die Hinweise zu Änderungen stehen in <code>.changeset/</code>, die Anleitung zur Veröffentlichung in <code>RELEASE.md</code>.</p>

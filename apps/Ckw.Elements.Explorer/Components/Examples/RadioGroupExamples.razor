@@ -1,0 +1,38 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Frage <input @bind="label" @bind:event="oninput" /></label>
+        <label><input type="checkbox" @bind="disabled" /> Deaktiviert</label>
+        <label><input type="checkbox" @bind="optional" /> Optional</label>
+        <label><input type="checkbox" @bind="invalid" /> Fehler</label>
+    </div>
+    <RadioGroup Label="@label" Options="options" @bind-Value="contact" Disabled="disabled" Optional="optional" ErrorText="@(invalid ? error : null)" />
+    <p role="status">Auswahl: @contact</p>
+</section>
+<section id="basic"><h2>Standard</h2><RadioGroup Label="Kontaktweg" Options="options" DefaultValue="mail" /></section>
+<section id="states"><h2>Zustände</h2>
+    <RadioGroup Label="Hover" Options="options" Class="ckw-radio-group--state-hover" />
+    <RadioGroup Label="Fokus" Options="options" DefaultValue="mail" Class="ckw-radio-group--state-focus" />
+    <RadioGroup Label="Deaktiviert" Options="options" Disabled DefaultValue="mail" />
+    <RadioGroup Label="Fehler" Options="options" ErrorText="@error" />
+</section>
+<section id="with-description"><h2>Beschreibung der Gruppe und der Optionen</h2>
+    <RadioGroup Label="Versand" Options="Detailed"><Description>Wie möchtest du die Rechnung erhalten?</Description></RadioGroup>
+</section>
+<section id="specials"><h2>Optionale Angabe mit Info</h2>
+    <RadioGroup Label="Rückmeldung" Options="options" Optional ShowInfo OnInfoClick="@(() => help = !help)" />
+    @if (help) { <p>Ohne Auswahl melden wir uns per Brief.</p> }
+</section>
+<section id="controlled"><h2>Gebundener Wert</h2>
+    <RadioGroup Label="Benachrichtigung" Options="options" @bind-Value="selected" />
+    <p role="status">@selected</p><Button OnClick="@(() => selected = null)">Zurücksetzen</Button>
+</section>
+
+@code {
+    private readonly IList<RadioGroupOption> options = [new("mail", "E-Mail"), new("post", "Brief"), new("phone", "Telefon", true)];
+    private IList<RadioGroupOption> Detailed => [new("mail", "E-Mail", Description: @<text>Als PDF</text>), new("post", "Brief", Description: @<text>Auf Papier</text>)];
+    private const string error = "Kontaktweg wählen.";
+    private string label = "Kontaktweg";
+    private string? contact = "mail", selected = "post";
+    private bool disabled, optional, invalid, help;
+}

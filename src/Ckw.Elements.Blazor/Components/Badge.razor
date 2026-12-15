@@ -1,0 +1,28 @@
+@inherits CkwComponent
+<span @attributes="AdditionalAttributes" @ref="Element" class="@Classes("ckw-badge", $"ckw-badge--{Css(Status)}", $"ckw-badge--{Css(Size)}", HasIcon ? "ckw-badge--has-icon" : null)">
+    @if (HasIcon)
+    {
+        <span class="ckw-badge__icon" aria-hidden="true">
+            @if (Icon is not null) { @Icon } else { <Ckw.Elements.Blazor.Icons.Icon Name="@DefaultIcon" /> }
+        </span>
+    }
+    <span class="ckw-badge__label">@ChildContent</span>
+</span>
+@code {
+    /// <summary>Short visible status text.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Semantic status; neutral by default.</summary>
+    [Parameter] public BadgeStatus Status { get; set; }
+    /// <summary>Badge size.</summary>
+    [Parameter] public BadgeSize Size { get; set; }
+    /// <summary>Whether to show a decorative icon.</summary>
+    [Parameter] public bool ShowIcon { get; set; }
+    /// <summary>Custom decorative icon.</summary>
+    [Parameter] public RenderFragment? Icon { get; set; }
+    private string? DefaultIcon => Status switch
+    {
+        BadgeStatus.Info => "information", BadgeStatus.Success => "check-circle-filled",
+        BadgeStatus.Warning => "warning-filled", BadgeStatus.Error => "warning-circle-filled", _ => null,
+    };
+    private bool HasIcon => ShowIcon && (Icon is not null || DefaultIcon is not null);
+}

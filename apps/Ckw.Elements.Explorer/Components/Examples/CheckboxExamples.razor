@@ -1,0 +1,43 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Beschriftung <input @bind="label" @bind:event="oninput" /></label>
+        <label><input type="checkbox" @bind="disabled" /> Deaktiviert</label>
+        <label><input type="checkbox" @bind="invalid" /> Fehler</label>
+        <button type="button" @onclick="@(() => accepted = null)">Gemischt</button>
+    </div>
+    <Checkbox Label="@label" Disabled="disabled" ErrorText="@(invalid ? "Bitte bestätigen." : null)" @bind-Value="accepted" />
+    <p role="status">Auswahl: @(accepted is null ? "gemischt" : accepted.Value ? "ja" : "nein")</p>
+</section>
+<section id="basic"><h2>Standard</h2><Checkbox Label="Bedingungen akzeptieren" /></section>
+<section id="checked-states"><h2>Auswahlzustände</h2>
+    <Checkbox Label="Nicht ausgewählt" /><Checkbox Label="Ausgewählt" DefaultValue="true" />
+    <Checkbox Label="Teilweise ausgewählt" DefaultValue="@((bool?)null)" />
+</section>
+<section id="states"><h2>Zustände</h2>
+    <Checkbox Label="Hover" Class="ckw-checkbox--state-hover" />
+    <Checkbox Label="Fokus" DefaultValue="true" Class="ckw-checkbox--state-focus" />
+    <Checkbox Label="Deaktiviert" Disabled /><Checkbox Label="Fehler" ErrorText="Bestätigung fehlt." />
+</section>
+<section id="with-description"><h2>Beschreibung</h2>
+    <Checkbox Label="Monatsbericht"><Description>Jeweils am ersten Werktag.</Description></Checkbox>
+</section>
+<section id="group"><h2>Gruppe mit gemeinsamer Validierung</h2>
+    <CheckboxGroup Label="Kontaktwege" ErrorText="@(email != true && letter != true ? "Mindestens einen Weg wählen." : null)">
+        <Checkbox Label="E-Mail" @bind-Value="email" />
+        <Checkbox Label="Brief" @bind-Value="letter" />
+    </CheckboxGroup>
+</section>
+<section id="select-all"><h2>Alle auswählen</h2>
+    <Checkbox Label="Alle auswählen" Value="All" ValueChanged="SetAll" />
+    <Checkbox Label="Verbrauch" @bind-Value="usage" />
+    <Checkbox Label="Rechnungen" @bind-Value="bills" />
+</section>
+
+@code {
+    private string label = "Benachrichtigungen";
+    private bool disabled, invalid;
+    private bool? accepted = false, email = false, letter = false, usage = true, bills = false;
+    private bool? All => usage == bills ? usage : null;
+    private void SetAll(bool? value) => usage = bills = value;
+}

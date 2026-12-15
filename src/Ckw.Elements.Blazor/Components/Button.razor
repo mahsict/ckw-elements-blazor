@@ -1,0 +1,52 @@
+@inherits CkwComponent
+@if (Href is not null)
+{
+    <a @attributes="AdditionalAttributes" @ref="Element" class="@RootClass" href="@(Disabled ? null : Href)" target="@Target" rel="@LinkRel(Target, Rel)" role="@(Disabled ? "link" : null)" tabindex="@(Disabled || Loading ? "-1" : Attribute("tabindex"))" aria-disabled="@(Disabled || Loading ? "true" : Attribute("aria-disabled"))" aria-busy="@(Loading ? "true" : Attribute("aria-busy"))" @onclick="Click" @onclick:preventDefault="@(Disabled || Loading)">
+        @Content
+    </a>
+}
+else
+{
+    <button @attributes="AdditionalAttributes" @ref="Element" class="@RootClass" type="@Type" disabled="@Disabled" aria-disabled="@(Loading ? "true" : Attribute("aria-disabled"))" aria-busy="@(Loading ? "true" : Attribute("aria-busy"))" @onclick="Click" @onclick:preventDefault="@Loading">
+        @Content
+    </button>
+}
+@code {
+    /// <summary>Visible label.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Visual emphasis.</summary>
+    [Parameter] public ButtonVariant Variant { get; set; }
+    /// <summary>Control size.</summary>
+    [Parameter] public ButtonSize Size { get; set; }
+    /// <summary>Fills the available width.</summary>
+    [Parameter] public bool FullWidth { get; set; }
+    /// <summary>Leading decorative icon.</summary>
+    [Parameter] public RenderFragment? LeadingIcon { get; set; }
+    /// <summary>Trailing decorative icon.</summary>
+    [Parameter] public RenderFragment? TrailingIcon { get; set; }
+    /// <summary>Shows progress and prevents repeated activation.</summary>
+    [Parameter] public bool Loading { get; set; }
+    /// <summary>Disables activation and focus.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Native button type.</summary>
+    [Parameter] public string Type { get; set; } = "button";
+    /// <summary>Renders an anchor when supplied.</summary>
+    [Parameter] public string? Href { get; set; }
+    /// <summary>Anchor browsing context.</summary>
+    [Parameter] public string? Target { get; set; }
+    /// <summary>Anchor relationships.</summary>
+    [Parameter] public string? Rel { get; set; }
+    /// <summary>Called for an enabled activation.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    private Task Click(MouseEventArgs args) => Disabled || Loading ? Task.CompletedTask : OnClick.InvokeAsync(args);
+    private string RootClass => Classes("ckw-button", $"ckw-button--{Css(Variant)}", $"ckw-button--{Css(Size)}",
+        FullWidth ? "ckw-button--full-width" : null, Loading ? "ckw-button--loading" : null,
+        Loading || LeadingIcon is not null ? "ckw-button--has-leading-icon" : null,
+        TrailingIcon is not null ? "ckw-button--has-trailing-icon" : null);
+    private RenderFragment Content => @<text>
+        @if (Loading) { <span class="ckw-button__icon ckw-button__spinner" aria-hidden="true"><LoadingSpinner Variant="LoadingSpinnerVariant.Inline" Size="24" /></span> }
+        else if (LeadingIcon is not null) { <span class="ckw-button__icon" aria-hidden="true">@LeadingIcon</span> }
+        @ChildContent
+        @if (TrailingIcon is not null) { <span class="ckw-button__icon" aria-hidden="true">@TrailingIcon</span> }
+    </text>;
+}

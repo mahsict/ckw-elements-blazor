@@ -1,0 +1,8 @@
+@inherits CkwComponent
+<dl @attributes="AdditionalAttributes" @ref="Element" class="@Classes("ckw-key-value-list", $"ckw-key-value-list--{Css(Layout)}")">@ChildContent</dl>
+@code {
+    /// <summary>Definition list items.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Label/value arrangement.</summary>
+    [Parameter] public KeyValueListLayout Layout { get; set; }
+}

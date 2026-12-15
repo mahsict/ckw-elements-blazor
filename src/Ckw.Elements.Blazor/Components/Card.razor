@@ -1,0 +1,26 @@
+@inherits CkwComponent
+<CascadingValue Value="@(new CardContext(Href is not null, ShowChevron))">
+    @if (Href is not null)
+    {
+        <a @attributes="AdditionalAttributes" @ref="Element" class="@RootClass" href="@Href" target="@Target" rel="@LinkRel(Target, Rel)">@ChildContent</a>
+    }
+    else
+    {
+        <div @attributes="AdditionalAttributes" @ref="Element" class="@RootClass">@ChildContent</div>
+    }
+</CascadingValue>
+@code {
+    /// <summary>Card parts.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Inner spacing.</summary>
+    [Parameter] public CardPadding Padding { get; set; }
+    /// <summary>Turns the entire card into a single link.</summary>
+    [Parameter] public string? Href { get; set; }
+    /// <summary>Link browsing context.</summary>
+    [Parameter] public string? Target { get; set; }
+    /// <summary>Link relationships.</summary>
+    [Parameter] public string? Rel { get; set; }
+    /// <summary>Shows a chevron for a linked card.</summary>
+    [Parameter] public bool ShowChevron { get; set; } = true;
+    private string RootClass => Classes("ckw-card", $"ckw-card--padding-{Css(Padding)}", Href is not null ? "ckw-card--interactive" : null);
+}

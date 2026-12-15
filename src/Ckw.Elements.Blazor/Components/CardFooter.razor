@@ -1,0 +1,6 @@
+@inherits CkwComponent
+<div @attributes="AdditionalAttributes" @ref="Element" class="@Classes("ckw-card__footer")">@ChildContent</div>
+@code {
+    /// <summary>Card actions or metadata; do not nest links in a linked card.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

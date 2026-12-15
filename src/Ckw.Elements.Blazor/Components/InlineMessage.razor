@@ -1,0 +1,41 @@
+@inherits CkwComponent
+<div @attributes="AdditionalAttributes" @ref="Element" role="@Role" class="@Classes("ckw-inline-message", $"ckw-inline-message--{Css(Status)}", Title is not null ? "ckw-inline-message--has-title" : null, ShowIcon ? "ckw-inline-message--has-icon" : null, Breakpoint != InlineMessageBreakpoint.Auto ? $"ckw-inline-message--breakpoint-{Css(Breakpoint)}" : null)">
+    <div class="ckw-inline-message__status" aria-hidden="true"></div>
+    <div class="ckw-inline-message__content">
+        @if (ShowIcon)
+        {
+            <span class="ckw-inline-message__icon" aria-hidden="true">
+                @if (Icon is not null) { @Icon } else { <Ckw.Elements.Blazor.Icons.Icon Name="@DefaultIcon" /> }
+            </span>
+        }
+        <div class="ckw-inline-message__text">
+            @if (Title is not null) { <div class="ckw-inline-message__title">@Title</div> }
+            <div class="ckw-inline-message__body">@ChildContent</div>
+            @if (Actions is not null) { <div class="ckw-inline-message__actions">@Actions</div> }
+        </div>
+    </div>
+</div>
+@code {
+    /// <summary>Optional heading.</summary>
+    [Parameter] public RenderFragment? Title { get; set; }
+    /// <summary>Message body.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Optional action row.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+    /// <summary>Semantic status.</summary>
+    [Parameter] public InlineMessageStatus Status { get; set; }
+    /// <summary>Custom decorative icon.</summary>
+    [Parameter] public RenderFragment? Icon { get; set; }
+    /// <summary>Whether to display the icon.</summary>
+    [Parameter] public bool ShowIcon { get; set; } = true;
+    /// <summary>Responsive behavior.</summary>
+    [Parameter] public InlineMessageBreakpoint Breakpoint { get; set; }
+    /// <summary>Accessible role; note by default.</summary>
+    [Parameter] public string Role { get; set; } = "note";
+    private string DefaultIcon => Status switch
+    {
+        InlineMessageStatus.Success => "check-circle-filled",
+        InlineMessageStatus.Warning => "warning-filled",
+        InlineMessageStatus.Error => "warning-circle-filled", _ => "information",
+    };
+}

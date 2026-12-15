@@ -1,0 +1,63 @@
+@page "/components/{Name}"
+@using System.Reflection
+<PageTitle>@Name – CKW Elements</PageTitle>
+<TextLink Href="./">Alle Komponenten</TextLink>
+@if (entry is null)
+{
+    <h1>Komponente nicht gefunden</h1>
+    <ComponentIndex />
+}
+else
+{
+    <div @key="entry">
+        <h1>@entry.Name</h1>
+        <p>@entry.Description</p>
+        <nav class="example-row" aria-label="Auf dieser Seite">
+            <a href="@($"components/{entry.Name}#playground")">Playground</a>
+            <a href="@($"components/{entry.Name}#source")">Razor-Code</a>
+            <a href="@($"components/{entry.Name}#parameters")">Parameter</a>
+        </nav>
+        <div class="examples">
+            <DynamicComponent Type="entry.Demo" />
+        </div>
+        <details id="source">
+            <summary>Razor-Code aller Beispiele</summary>
+            <p>Der Code enthält alle Beispiele dieser Seite mit ihren Anfangswerten. Änderungen im Playground werden nicht übernommen.</p>
+            <CopyCode Code="@source" Label="@entry.Name" />
+            <pre><code>@source</code></pre>
+        </details>
+        <h2 id="parameters">Parameter</h2>
+        @foreach (var component in entry.Components)
+        {
+            <details open>
+                <summary>@component.Name</summary>
+                <table>
+                    <thead><tr><th>Parameter</th><th>Typ</th><th>Werte</th></tr></thead>
+                    <tbody>
+                        @foreach (var property in component.GetProperties().Where(p => p.IsDefined(typeof(ParameterAttribute))).OrderBy(p => p.Name))
+                        {
+                            var type = property.PropertyType;
+                            <tr><td><code>@property.Name</code></td><td>@TypeName(type)</td>
+                                <td>@(type.IsEnum ? string.Join(", ", Enum.GetNames(type)) : type == typeof(bool) ? "true, false" : "")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    private ExampleCatalog? entry;
+    private string source = "";
+    protected override void OnParametersSet()
+    {
+        entry = ExampleCatalog.All.FirstOrDefault(item => item.Name.Equals(Name, StringComparison.OrdinalIgnoreCase));
+        source = entry is null ? "" : "@using Microsoft.AspNetCore.Components.Routing\n@using Ckw.Elements.Blazor\n@using Ckw.Elements.Blazor.Icons\n" + entry.ReadSource();
+    }
+
+    private static string TypeName(Type type) => Nullable.GetUnderlyingType(type) is Type inner
+        ? TypeName(inner) + "?"
+        : type.IsGenericType ? $"{type.Name.Split('`')[0]}<{string.Join(", ", type.GenericTypeArguments.Select(TypeName))}>" : type.Name;
+}

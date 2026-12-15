@@ -1,22 +1,15 @@
-# @ckwag/elements-tokens
+# Internal design tokens
 
-Design tokens for CKW Elements, generated from Figma Variables through Tokens Studio and Style Dictionary.
+Run `pnpm --filter @ckwag/elements-tokens run build` to regenerate CSS from
+`tokens.json`. Use `pnpm tokens:sync` after replacing the Tokens Studio export.
+This private workspace is not distributed. The Explorer reads `tokens.json` for
+its catalog; the library stages `dist/tokens.css` during the build. Do not edit
+the staged copy. After regenerating tokens, check the tracked changes in
+`dist/`, run `pnpm tokens:check`, then rebuild the Explorer.
 
-## Install
-
-```bash
-npm install @ckwag/elements-tokens
-```
-
-## CSS Usage
-
-Import tokens once in your application entry CSS:
-
-```css
-@import '@ckwag/elements-tokens/tokens.css';
-```
-
-Then use semantic tokens:
+Blazor apps load the NuGet assets
+`_content/Ckw.Elements.Blazor/tokens.css` and then `_content/Ckw.Elements.Blazor/styles.css`.
+Use semantic tokens:
 
 ```css
 .card {
@@ -62,41 +55,3 @@ Gotham is licensed and is not bundled with this package. Applications must provi
 ```
 
 Recommended normal weights are `325` (Book), `500` (Medium), and `700` (Bold) when metric-emphasized typography is used. Use `font-display: swap` for UI text.
-
-## Cascade layers
-
-Default imports preserve existing cascade behavior:
-
-```css
-@import '@ckwag/elements-tokens/tokens.css';
-```
-
-For apps that use cascade layers, opt in explicitly:
-
-```css
-@layer ckw-tokens, ckw-elements, app;
-@import '@ckwag/elements-tokens/tokens.layered.css';
-```
-
-## JavaScript Usage
-
-```ts
-import tokens, { interactivePrimary, spacingM } from '@ckwag/elements-tokens';
-import rawTokens from '@ckwag/elements-tokens/tokens.json';
-```
-
-## Exports
-
-| Export                                      | Description                                          |
-| ------------------------------------------- | ---------------------------------------------------- |
-| `@ckwag/elements-tokens`                    | JavaScript named exports and default token map       |
-| `@ckwag/elements-tokens/tokens.css`         | CSS custom properties and typography utilities       |
-| `@ckwag/elements-tokens/tokens.layered.css` | CSS custom properties wrapped in `@layer ckw-tokens` |
-| `@ckwag/elements-tokens/tokens.js`          | Explicit JavaScript token module                     |
-| `@ckwag/elements-tokens/tokens.json`        | DTCG token source                                    |
-
-## Rules
-
-- Product components should use semantic tokens such as `--interactive-primary`.
-- Primitive tokens such as `--color-green-600` are source values, not component styling APIs.
-- Token output in `dist/` is generated. Do not edit generated files by hand.

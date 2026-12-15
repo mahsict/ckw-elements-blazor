@@ -4,7 +4,7 @@
  * A var(--name) that is not defined resolves to nothing (e.g. a transparent
  * background) without any error, so this script fails when a component uses
  * a token that is not in packages/tokens/dist/tokens.css and not defined in
- * the component's own CSS. Runtime variables set by Radix (--radix-*) are allowed.
+ * the component's own CSS. Also checks the explorer CSS.
  *
  * Usage: node scripts/check-css-vars.mjs (run after the token build)
  */
@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tokensCss = join(root, 'packages/tokens/dist/tokens.css');
-const componentsDir = join(root, 'packages/components/src');
-const allowedPrefixes = ['--radix-'];
+const componentsDir = join(root, 'src/Ckw.Elements.Blazor/wwwroot');
+const explorerCss = join(root, 'apps/Ckw.Elements.Explorer/wwwroot/explorer.css');
 
 const definedIn = (css) => new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
 const tokens = definedIn(readFileSync(tokensCss, 'utf8'));
@@ -32,12 +32,12 @@ function cssFiles(dir) {
 }
 
 const problems = [];
-for (const file of cssFiles(componentsDir)) {
+for (const file of [...cssFiles(componentsDir), explorerCss]) {
+  if (file === join(componentsDir, 'tokens.css')) continue;
   const css = readFileSync(file, 'utf8');
   const local = definedIn(css);
   for (const [, name] of css.matchAll(/var\(\s*(--[\w-]+)/g)) {
     if (tokens.has(name) || local.has(name)) continue;
-    if (allowedPrefixes.some((prefix) => name.startsWith(prefix))) continue;
     problems.push(`${relative(root, file)}: ${name}`);
   }
 }

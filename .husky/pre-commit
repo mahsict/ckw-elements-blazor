@@ -1,2 +1,4 @@
 pnpm exec lint-staged
-pnpm typecheck
+pnpm icons:check
+pnpm tokens:check
+dotnet format Ckw.Elements.Blazor.slnx --verify-no-changes

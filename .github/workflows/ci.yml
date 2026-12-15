@@ -8,125 +8,51 @@ on:
   merge_group:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  check:
+  blazor:
+    name: Blazor (.NET 10 and 11)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
       - uses: pnpm/action-setup@v6
-
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Check icon sources are in sync
-        run: pnpm icons:check
-
-      - name: Check published doc copies are in sync
-        run: pnpm docs:check
-
-      - name: Check formatting
-        run: pnpm format:check
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Check icon Code Connect mappings are up to date
+          cache: pnpm
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+          global-json-file: global.json
+      - name: Verify design assets and Code Connect
         run: |
-          node scripts/generate-icon-code-connect.mjs
-          git diff --exit-code packages/icons/code-connect/
-
-      - name: Build tokens
-        run: pnpm --filter @ckwag/elements-tokens run build
-
-      - name: Check CSS variables against tokens
-        run: pnpm tokens:check
-
-      - name: Resolve Playwright version
-        id: playwright
+          pnpm install --frozen-lockfile
+          pnpm format:check
+          pnpm icons:check
+          pnpm --filter @ckwag/elements-tokens run build
+          git diff --exit-code -- packages/tokens/dist
+          pnpm tokens:check
+          pnpm figma:parse --outFile "$RUNNER_TEMP/figma.json"
+      - name: Build
         run: |
-          set -euo pipefail
-          VERSION=$(pnpm --filter @ckwag/elements exec playwright --version | awk '{print $2}')
-          [ -n "$VERSION" ] || { echo "::error::cannot resolve the Playwright version"; exit 1; }
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-headless-shell
-
-      - name: Install Playwright Chromium headless shell
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter @ckwag/elements exec playwright install --only-shell chromium
-
-      - name: Install Playwright system dependencies
-        run: pnpm --filter @ckwag/elements exec playwright install-deps chromium
-
-      - name: Test components and stories (Chromium, axe)
-        run: pnpm test
-
-      - name: Build components
-        run: pnpm --filter @ckwag/elements run build
-
-      - name: Build Storybook
-        run: pnpm --filter @ckwag/elements-storybook run build
-
-      - name: Validate release configuration
-        run: pnpm release:check
-
-      - name: Dry-run npm packages
-        run: pnpm release:pack
-
-  visual-regression:
-    name: Visual regression
-    needs: check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build tokens
-        run: pnpm --filter @ckwag/elements-tokens run build
-
-      - name: Build components
-        run: pnpm --filter @ckwag/elements run build
-
-      - name: Build Storybook
-        run: pnpm --filter @ckwag/elements-storybook run build
-
-      - name: Run Chromatic
-        uses: chromaui/action@v13
+          dotnet restore Ckw.Elements.Blazor.slnx
+          dotnet format Ckw.Elements.Blazor.slnx --verify-no-changes --no-restore
+          dotnet build Ckw.Elements.Blazor.slnx -c Release --no-restore
+      - name: Test components and Explorer (bUnit, Chrome, axe)
         env:
-          CHROMATIC_BRANCH: ${{ github.event.pull_request.head.ref }}
-          CHROMATIC_SHA: ${{ github.event.pull_request.head.sha }}
-          CHROMATIC_SLUG: ${{ github.event_name == 'pull_request' && github.repository || '' }}
-        with:
-          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
-          workingDir: apps/storybook
-          storybookBuildDir: storybook-static
-          exitZeroOnChanges: true
+          CKW_BROWSER_CHANNEL: chrome
+        run: |
+          dotnet test tests/Ckw.Elements.Blazor.Tests -c Release --no-build
+          dotnet test tests/Ckw.Elements.Blazor.BrowserTests -c Release --no-build
+      - name: Pack and verify the local NuGet package
+        run: |
+          dotnet pack src/Ckw.Elements.Blazor -c Release --no-build -o artifacts/packages
+          bash scripts/check-blazor-package.sh

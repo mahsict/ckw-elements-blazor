@@ -1,0 +1,18 @@
+<section aria-label="Komponentensuche" class="catalog">
+    <label for="catalog-search">Komponenten und Beispiele suchen</label>
+    <input id="catalog-search" type="search" @bind="search" @bind:event="oninput" placeholder="z. B. Button oder Auswahl" />
+    <div class="catalog-grid">
+        @foreach (var entry in Matches)
+        {
+            <a href="@($"components/{entry.Name}")"><strong>@entry.Name</strong><span>@entry.Description</span></a>
+        }
+    </div>
+    @if (!Matches.Any()) { <p role="status">Keine passende Komponente gefunden.</p> }
+</section>
+
+@code {
+    private string search = "";
+    private IEnumerable<ExampleCatalog> Matches => ExampleCatalog.All.Where(entry =>
+        entry.Description.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase) ||
+        entry.Components.Any(type => type.Name.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)));
+}

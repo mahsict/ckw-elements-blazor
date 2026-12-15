@@ -16,7 +16,9 @@ is affiliated with your project without prior written permission from CKW AG.
 The following files in this repository are trademarks and excluded from the
 open-source license:
 
-  - apps/storybook/public/ckw-logo.svg
+  - apps/Ckw.Elements.Explorer/wwwroot/ckw-logo.svg
+  - apps/Ckw.Elements.Explorer/wwwroot/logo-default.svg
+  - apps/Ckw.Elements.Explorer/wwwroot/logo-inverted.svg
 
 ================================================================================
 FONT NOTICE
@@ -29,10 +31,12 @@ the respective license holder.
 
 The following files are excluded from the open-source license:
 
-  - apps/storybook/public/fonts/Gotham-Book.otf
-  - apps/storybook/public/fonts/Gotham-Book.woff2
-  - apps/storybook/public/fonts/Gotham-Medium.otf
-  - apps/storybook/public/fonts/Gotham-Medium.woff2
+  - apps/Ckw.Elements.Explorer/wwwroot/fonts/Gotham-Book.otf
+  - apps/Ckw.Elements.Explorer/wwwroot/fonts/Gotham-Book.woff2
+  - apps/Ckw.Elements.Explorer/wwwroot/fonts/Gotham-Medium.otf
+  - apps/Ckw.Elements.Explorer/wwwroot/fonts/Gotham-Medium.woff2
+  - apps/Ckw.Elements.Explorer/wwwroot/fonts/Gotham-Bold.ttf
+  - apps/Ckw.Elements.Explorer/wwwroot/fonts/Gotham-Bold.woff
 
 You may NOT redistribute, sublicense, or use these font files outside of this
 repository without obtaining your own license from Monotype
@@ -49,9 +53,11 @@ THIRD-PARTY NOTICES
 
 This project uses the following open-source libraries (among others):
 
-  - React (MIT License) — Meta Platforms, Inc.
-  - Storybook (MIT License) — Storybook Contributors
+  - ASP.NET Core and Blazor (MIT License) — .NET Foundation and Contributors
+  - bUnit (MIT License) — bUnit Contributors
+  - Playwright (Apache-2.0) — Microsoft Corporation
+  - axe-core (MPL-2.0) — Deque Systems, Inc.
   - Style Dictionary (Apache-2.0) — Amazon.com, Inc.
-  - Vite (MIT License) — Evan You and Vite Contributors
 
-Full dependency license information can be generated with: pnpm licenses list
+List dependencies with dotnet list Ckw.Elements.Blazor.slnx package
+--include-transitive and pnpm licenses list.

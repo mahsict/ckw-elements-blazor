@@ -1,32 +1,39 @@
 /**
  * Generates the Code Connect batch file for all icons.
  *
- * Reads the icon metadata (name, componentName, figmaNodeId) from the built
- * icons package and writes packages/icons/code-connect/icons.figma.batch.json,
- * which maps every Figma icon component to its React component.
+ * Maps the Figma manifest to the generated Razor components without building .NET.
  *
- * Usage: pnpm figma:icons (run after building @ckwag/elements-icons)
+ * Usage: pnpm figma:icons
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { iconMetadata } from '../packages/icons/dist/index.js';
+import manifest from '../packages/icons/svg/manifest.json' with { type: 'json' };
 
 const fileUrl = 'https://www.figma.com/design/wGx1Y74QZIsy40UATyN6bI/CKW-Elements';
 const outFile = fileURLToPath(
   new URL('../packages/icons/code-connect/icons.figma.batch.json', import.meta.url),
 );
 
-const components = iconMetadata.map((icon) => ({
-  url: `${fileUrl}?node-id=${icon.figmaNodeId.replace(':', '-')}`,
-  name: icon.componentName,
-  id: `icon-${icon.name}`,
-  importPath: '@ckwag/elements-icons',
-  source: 'packages/icons/src/index.tsx',
-  component: icon.componentName,
-}));
+const components = manifest.map((icon) => {
+  const name =
+    'Icon' +
+    icon.name
+      .split('-')
+      .map((part) => part[0].toUpperCase() + part.slice(1))
+      .join('');
+  return {
+    url: `${fileUrl}?node-id=${icon.figmaNodeId.replace(':', '-')}`,
+    name,
+    id: `icon-${icon.name}`,
+    source: `src/Ckw.Elements.Blazor/Icons/Generated/${name}.razor`,
+    component: name,
+  };
+});
 
-writeFileSync(
-  outFile,
-  `${JSON.stringify({ templateFile: './icons.figma.batch.ts', components }, null, 2)}\n`,
-);
-console.log(`Wrote ${components.length} icon mappings to ${outFile}`);
+const output = `${JSON.stringify({ templateFile: './icons.figma.batch.ts', components }, null, 2)}\n`;
+if (process.argv.includes('--check')) {
+  if (readFileSync(outFile, 'utf8') !== output)
+    throw new Error('Run pnpm figma:icons to refresh the icon mappings.');
+} else {
+  writeFileSync(outFile, output);
+}

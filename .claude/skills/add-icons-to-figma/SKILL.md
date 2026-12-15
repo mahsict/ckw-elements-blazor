@@ -34,7 +34,7 @@ Prerequisites for a maintainer:
 - Claude Code in a checkout of this repository (the skill loads from `.claude/skills/add-icons-to-figma`).
 - The Figma MCP server connected with the maintainer's own Figma account, with edit access to the CKW Elements file
   (tools used: `create_session`, `use_figma`, `get_screenshot`, `get_figma_skill`).
-- Node 20+ and pnpm 10+ (repo engines) and write access to the repository for the sync.
+- Node 22+ and pnpm 10+ (repo engines) and write access to the repository for the sync.
 
 Smoke test for a new maintainer, read-only, about two minutes:
 
@@ -45,7 +45,7 @@ Smoke test for a new maintainer, read-only, about two minutes:
 3. If a script throws "Anchor node missing", the Figma Icons frame was restructured: update the node ids (see "Where
    things are") in the scripts and in this file before doing anything else.
 
-## The standard (measured on the existing 119 icons)
+## The icon standard
 
 - Component `Icon/<name>`, 24x24, **no fill on the component frame** (not even an invisible one), exactly one
   `Vector` child (flattened, no strokes).
@@ -120,18 +120,17 @@ only needed for custom-drawn icons.
 ## Sync to code (when the maintainer asks: "sync to code", "ins Repo uebernehmen")
 
 Moves the finished icons from Figma into the repo as SVG sources. Only icons whose index row has status **Ready**
-are exported. Everything runs from the root of the `ckw-elements` checkout. The repo pipeline is
+are exported. Everything runs from the root of the `ckw-elements-blazor` checkout. The repo pipeline is
 described for humans in `packages/icons/CONTRIBUTING.md` (keep it in sync when you change this skill or the scripts)
-and in `ARCHITECTURE.md` ("D3. I added or changed icons in Figma").
+and in `ARCHITECTURE.md`. After SVG or alias changes run `pnpm icons:generate`
+and `pnpm icons:check` to update and verify Razor and Code Connect.
 
-**Normally nothing is needed here.** The GitHub Action "Icons sync" (`.github/workflows/icons-sync.yml`) runs every
-night, reads the _Ready_ rows through the Figma REST API (`packages/icons/sync-from-figma.mjs`) and opens or updates
-one pull request (`chore/icons-sync`) that a developer reviews and merges. So after placing icons, tell the
-maintainer: the icons arrive as a pull request with the next nightly run, or right away with Actions › Icons sync ›
-Run workflow.
+The GitHub Action "Icons sync" (`.github/workflows/icons-sync.yml`) reads _Ready_ rows through the Figma REST API
+and opens or updates `chore/icons-sync` when files change. Scheduled runs use the default branch. While the Blazor
+port is on a separate branch, check the workflow revision before relying on it for Razor output.
 
 When the maintainer wants it now and locally, run `pnpm icons:sync --dry-run` to show the report, then `pnpm icons:sync`
-(writes SVGs, aliases for renames, `src/`, `.changeset/icons-sync.md`; commits nothing). It needs a Figma token
+(writes SVGs, aliases, Razor icons, Code Connect mappings and `.changeset/icons-sync.md`; commits nothing). It needs a Figma token
 (`FIGMA_ACCESS_TOKEN` or the Keychain entry from `pnpm figma:token`). The sync never deletes an icon: anything listed
 under "Needs attention" (gone from Figma without rename, export problems) needs the maintainer's decision.
 
@@ -151,10 +150,10 @@ script, so both paths produce identical files:
    consumers may use it. Then `node packages/icons/import-svgs.mjs --prune < list.tsv` removes SVGs that are no longer
    in the Ready list. Ask the maintainer before removing an icon without an alias.
 5. **Generate and verify.**
-   - `pnpm icons:generate`, then `pnpm icons:check`, `pnpm format:check`, `pnpm typecheck`.
+   - `pnpm icons:generate`, then `pnpm icons:check`, `pnpm format:check`, `dotnet build Ckw.Elements.Blazor.slnx -c Release`.
    - Compare the hash lists again: `--hashes` of the repo must equal the Figma list for every name. A mismatch means a
      transcription error, redo that batch.
-6. **Changeset.** Add `.changeset/<short-name>.md` for `@ckwag/elements-icons`: `minor` for new icons or aliases,
+6. **Changeset.** Add `.changeset/<short-name>.md` for `Ckw.Elements.Blazor`: `minor` for new icons or aliases,
    list the names, mention renames and the alias that keeps the old name working.
 7. **Report in the maintainer's language** and do NOT commit or push unless the maintainer asks. Show `git status` and the list of new,
    changed and aliased icons.

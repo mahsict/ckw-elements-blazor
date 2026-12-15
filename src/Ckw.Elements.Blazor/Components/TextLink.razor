@@ -1,0 +1,66 @@
+@inherits CkwComponent
+@if (LinkTemplate is not null)
+{
+    @LinkTemplate(new TextLinkTemplateContext(TemplateAttributes, Content))
+}
+else
+{
+    <a @attributes="AdditionalAttributes" @ref="Element" class="@RootClass" href="@Href" target="@LinkTarget" rel="@LinkRel(LinkTarget, Rel)" @onclick="OnClick">@Content</a>
+}
+@code {
+    private RenderFragment Content => @<text>
+    @if (LeadingIcon is not null) { <span class="ckw-text-link__icon ckw-text-link__icon--leading" aria-hidden="true">@LeadingIcon</span> }
+    <span class="ckw-text-link__label">@ChildContent</span>
+    @if (TrailingIcon is not null) { <span class="ckw-text-link__icon ckw-text-link__icon--trailing" aria-hidden="true">@TrailingIcon</span> }
+    @if (External)
+    {
+        <span class="ckw-text-link__icon ckw-text-link__icon--trailing" aria-hidden="true"><IconExternalLink /></span>
+        <span class="ckw-text-link__sr-only"> @ExternalLabel</span>
+    }
+    </text>;
+    /// <summary>Link text.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Destination.</summary>
+    [Parameter] public string? Href { get; set; }
+    /// <summary>Visual context.</summary>
+    [Parameter] public TextLinkVariant Variant { get; set; }
+    /// <summary>Standalone size.</summary>
+    [Parameter] public TextLinkSize Size { get; set; }
+    /// <summary>Leading icon.</summary>
+    [Parameter] public RenderFragment? LeadingIcon { get; set; }
+    /// <summary>Trailing icon.</summary>
+    [Parameter] public RenderFragment? TrailingIcon { get; set; }
+    /// <summary>External link icon, new-tab default and accessible hint.</summary>
+    [Parameter] public bool External { get; set; }
+    /// <summary>Screen reader hint.</summary>
+    [Parameter] public string ExternalLabel { get; set; } = "(öffnet in neuem Tab)";
+    /// <summary>Browsing context.</summary>
+    [Parameter] public string? Target { get; set; }
+    /// <summary>Link relationships.</summary>
+    [Parameter] public string? Rel { get; set; }
+    /// <summary>Link activation callback.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    /// <summary>Custom link rendering, for example NavLink. The template owns native element focus.</summary>
+    [Parameter] public RenderFragment<TextLinkTemplateContext>? LinkTemplate { get; set; }
+    private string? LinkTarget => Target ?? (External ? "_blank" : null);
+    private string RootClass => Classes("ckw-text-link", $"ckw-text-link--{Css(Variant)}",
+        Variant == TextLinkVariant.Standalone ? $"ckw-text-link--{Css(Size)}" : null);
+    private IReadOnlyDictionary<string, object> TemplateAttributes
+    {
+        get
+        {
+            var attributes = AdditionalAttributes?.ToDictionary(p => p.Key, p => p.Value) ?? [];
+            attributes["class"] = RootClass;
+            attributes["onclick"] = OnClick;
+            Set("href", Href);
+            Set("target", LinkTarget);
+            Set("rel", LinkRel(LinkTarget, Rel));
+            return attributes;
+            void Set(string name, string? value)
+            {
+                if (value is null) attributes.Remove(name);
+                else attributes[name] = value;
+            }
+        }
+    }
+}

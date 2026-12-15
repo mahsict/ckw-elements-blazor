@@ -1,0 +1,21 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Variante <select @bind="variant">@foreach (var v in Enum.GetValues<LoadingSpinnerVariant>()) { <option>@v</option> }</select></label>
+        <label>Grösse (@size px) <input type="range" min="16" max="96" @bind="size" @bind:event="oninput" /></label>
+    </div>
+    <LoadingSpinner Variant="variant" Size="size" />
+</section>
+<section id="default"><h2>Marke</h2><LoadingSpinner Size="40" /></section>
+<section id="inline"><h2>Im Text</h2><LoadingSpinner Variant="LoadingSpinnerVariant.Inline" /> Wird geladen</section>
+<section id="sizes"><h2>Grössen</h2>
+    @foreach (var s in new[] { 16, 24, 40, 64 }) { <LoadingSpinner Size="s" /> }
+</section>
+<section id="on-dark"><h2>Dunkler Hintergrund</h2>
+    <div class="on-dark"><LoadingSpinner Size="48" /><LoadingSpinner Variant="LoadingSpinnerVariant.Inline" /></div>
+</section>
+
+@code {
+    private LoadingSpinnerVariant variant;
+    private int size = 40;
+}

@@ -1,0 +1,120 @@
+﻿@page "/"
+
+<PageTitle>CKW Elements - Komponenten</PageTitle>
+<h1>CKW Elements für Blazor</h1>
+<p>Probiere die nativen Razor-Komponenten für .NET 10 und 11 mit Blazor Interactive Server aus.
+    Suche nach einem Namen oder einem Anwendungsfall. Auf jeder Komponentenseite findest du einen Playground,
+    kopierbare Razor-Beispiele und die verfügbaren Parameter.</p>
+<ComponentIndex />
+<TextLink Href="#forms">Zum vollständigen Formular mit Validierung</TextLink>
+<section class="example" id="buttons">
+    <h2>Button</h2>
+    <div class="example-row">
+        @foreach (var variant in Enum.GetValues<ButtonVariant>())
+        {
+            @foreach (var size in Enum.GetValues<ButtonSize>())
+            {
+                <Button Variant="@variant" Size="@size" OnClick="Clicked">@($"{variant} / {size}")</Button>
+            }
+        }
+        <Button Disabled>Deaktiviert</Button>
+        <Button Loading>Lädt</Button>
+        <Button Href="#forms">Zum Formular</Button>
+    </div>
+    <p role="status" id="click-count">Klicks: @clicks</p>
+</section>
+<section class="example">
+    <h2>Badge und InlineMessage</h2>
+    <div class="example-row">
+        @foreach (var status in Enum.GetValues<BadgeStatus>())
+        {
+            <Badge Status="@status" ShowIcon>@status</Badge>
+            <Badge Status="@status" Size="BadgeSize.Small">@status</Badge>
+        }
+    </div>
+    <div class="example-stack">
+        @foreach (var status in Enum.GetValues<InlineMessageStatus>())
+        {
+            <InlineMessage Status="@status">
+                <Title>@status</Title>
+                <ChildContent>Kontextbezogene Rückmeldung.</ChildContent>
+                <Actions><TextLink Href="#forms">Details anzeigen</TextLink></Actions>
+            </InlineMessage>
+        }
+    </div>
+</section>
+<section class="example">
+    <h2>Card und KeyValueList</h2>
+    <Card Padding="CardPadding.Large">
+        <CardHeader>
+            <Icon><IconInformation /></Icon>
+            <ChildContent><CardTitle>Ihre Rechnung</CardTitle><CardDescription>Übersicht</CardDescription></ChildContent>
+        </CardHeader>
+        <CardContent>
+            <KeyValueList>
+                <KeyValueItem><Label>Verbrauch</Label><ChildContent>250 kWh</ChildContent></KeyValueItem>
+                <KeyValueItem Total><Label>Total</Label><ChildContent>CHF 75.00</ChildContent></KeyValueItem>
+            </KeyValueList>
+        </CardContent>
+        <CardFooter><Button Size="ButtonSize.Small">Rechnung ansehen</Button></CardFooter>
+    </Card>
+    <Card Href="#forms"><CardHeader><CardTitle As="CardTitleElement.H3">Verknüpfte Karte</CardTitle></CardHeader></Card>
+</section>
+<section class="example" id="forms">
+    <h2>Formular und Validierung</h2>
+    <EditForm Model="model" OnValidSubmit="Submitted" FormName="example">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="example-stack">
+            <InputField Label="Name" @bind-Value="model.Name" Required Id="name">
+                <Description>Name der Kontaktperson.</Description>
+            </InputField>
+            <PasswordInput Label="Passwort" @bind-Value="model.Password" Id="password" />
+            <InputField Label="Leistung" Prefix="PV" Suffix="kWp" DefaultValue="5.5" />
+            <Checkbox Label="Bedingungen akzeptieren" @bind-Value="model.Accepted" Id="accepted" />
+            <Checkbox Label="Gemischter Zustand" DefaultValue="@((bool?)null)" />
+            <CheckboxGroup Label="Benachrichtigungen">
+                <Checkbox Label="E-Mail" />
+                <Checkbox Label="Brief" />
+            </CheckboxGroup>
+            <RadioGroup Label="Kontakt" Options="contactOptions" @bind-Value="model.Contact" />
+            <Select Label="Land" Options="countries" @bind-Value="model.Country" Required Name="country" Id="country" />
+            <SegmentedControl Label="Zeitraum" Segments="periods" @bind-Value="model.Period" />
+            <Button Type="submit">Formular speichern</Button>
+            <p role="status" id="submit-result">@submitResult</p>
+        </div>
+    </EditForm>
+</section>
+<section class="example">
+    <h2>TextLink und LoadingSpinner</h2>
+    <div class="example-row">
+        <TextLink Href="#buttons">Zurück</TextLink>
+        <TextLink Href="/icons">
+            <ChildContent>Icons im Router</ChildContent>
+            <LinkTemplate Context="link"><NavLink @attributes="link.Attributes">@link.ChildContent</NavLink></LinkTemplate>
+        </TextLink>
+        <TextLink Href="https://www.ckw.ch/" External>CKW</TextLink>
+        <LoadingSpinner /><LoadingSpinner Variant="LoadingSpinnerVariant.Inline" />
+    </div>
+</section>
+@code {
+    private int clicks;
+    private string? submitResult;
+    private readonly ExampleModel model = new();
+    private readonly IList<RadioGroupOption> contactOptions = [new("email", "E-Mail"), new("post", "Brief"), new("phone", "Telefon", true)];
+    private readonly IReadOnlyList<SelectOption> countries = [new("ch", "Schweiz"), new("de", "Deutschland"), new("at", "Österreich", true)];
+    private readonly IReadOnlyList<Segment> periods = [new("month", "Monat"), new("year", "Jahr")];
+    private void Clicked() => clicks++;
+    private void Submitted() => submitResult = $"Gespeichert: {model.Name} / {model.Country}";
+    private sealed class ExampleModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Bitte Name eingeben.")]
+        public string? Name { get; set; }
+        public string? Password { get; set; }
+        public bool? Accepted { get; set; } = false;
+        public string? Contact { get; set; } = "email";
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Bitte Land auswählen.")]
+        public string? Country { get; set; }
+        public string? Period { get; set; } = "month";
+    }
+}

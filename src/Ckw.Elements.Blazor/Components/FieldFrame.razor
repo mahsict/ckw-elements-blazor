@@ -1,0 +1,41 @@
+@typeparam TValue
+@if (Field.Label is not null || Field.LabelContent is not null || Field.Optional || Field.ShowInfo)
+{
+    <div class="ckw-input-field__label-row">
+        @if (Group)
+        {
+            <span class="ckw-input-field__label" id="@($"{Field.InputId}-label")">@Label</span>
+        }
+        else if (Field.Label is not null || Field.LabelContent is not null)
+        {
+            <label class="ckw-input-field__label" id="@($"{Field.InputId}-label")" for="@Field.InputId">@Label</label>
+        }
+        @if (Field.Optional) { <span class="ckw-input-field__optional">(optional)</span> }
+        @if (Field.ShowInfo)
+        {
+            <button type="button" class="ckw-input-field__info-icon" aria-label="@Field.InfoLabel" @onclick="Field.OnInfoClick"><IconInformation Size="18" /></button>
+        }
+    </div>
+}
+@if (Group) { @Description }
+@ChildContent
+@if (!Group) { @Description }
+@if (!string.IsNullOrEmpty(Field.ErrorMessage))
+{
+    <div class="ckw-input-field__error" id="@($"{Field.InputId}-error")">
+        <span class="ckw-input-field__error-icon" aria-hidden="true"><IconWarningCircle Size="16" /></span>
+        <span class="ckw-input-field__error-text">@Field.ErrorMessage</span>
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public FieldControl<TValue> Field { get; set; } = default!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Group { get; set; }
+    private RenderFragment Label => @<text>@if (Field.LabelContent is not null) { @Field.LabelContent } else { @Field.Label }</text>;
+    private RenderFragment Description => @<text>
+        @if (Field.Description is not null)
+        {
+            <div class="ckw-input-field__description" id="@($"{Field.InputId}-description")">@Field.Description</div>
+        }
+    </text>;
+}

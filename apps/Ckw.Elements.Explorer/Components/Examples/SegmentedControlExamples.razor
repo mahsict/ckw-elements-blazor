@@ -1,0 +1,47 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Inhalt <select @bind="mode">@foreach (var m in modes) { <option>@m</option> }</select></label>
+        <label><input type="checkbox" @bind="disabled" /> Deaktiviert</label>
+        <label><input type="checkbox" @bind="rtl" /> Rechts nach links</label>
+    </div>
+    <SegmentedControl Label="Ansicht" Segments="items" ContentMode="mode" Dir="@(rtl ? "rtl" : "ltr")" Disabled="disabled" @bind-Value="view" />
+    <p role="status">Auswahl: @view</p>
+</section>
+<section id="basic"><h2>Standard</h2><SegmentedControl Label="Zeitraum" Segments="items" /></section>
+<section id="width"><h2>Containerbreite</h2>
+    <div style="max-width:20rem"><SegmentedControl Label="Schmal" Segments="items" /></div>
+    <SegmentedControl Label="Breit" Segments="items" />
+</section>
+<section id="icons"><h2>Icons und kompakte Beschriftungen</h2>
+    @foreach (var m in modes) { <SegmentedControl Label="@m.ToString()" Segments="items" ContentMode="m" /> }
+</section>
+<section id="controlled"><h2>Gebundener Wert</h2>
+    <SegmentedControl Label="Kalender" Segments="items" @bind-Value="period" />
+    <p role="status">Zeitraum: @period</p>
+</section>
+<section id="states"><h2>Zustände</h2>
+    <SegmentedControl Label="Hover" Segments="items" Class="ckw-segmented-control--state-hover" />
+    <SegmentedControl Label="Fokus" Segments="items" Class="ckw-segmented-control--state-focus-visible" />
+    <SegmentedControl Label="Deaktiviert" Segments="items" Disabled />
+    <SegmentedControl Label="Eine Option deaktiviert" Segments="limited" />
+</section>
+<section id="all-variants"><h2>Alle Kombinationen</h2>
+    @foreach (var m in modes)
+    {
+        @foreach (var item in items)
+        {
+            <SegmentedControl Label="@($"{m} / {item.Label}")" Segments="items" ContentMode="m" DefaultValue="@item.Value" />
+        }
+        <SegmentedControl Label="@($"{m} deaktiviert")" Segments="items" ContentMode="m" Disabled />
+    }
+</section>
+
+@code {
+    private static readonly SegmentedControlContentMode[] modes = Enum.GetValues<SegmentedControlContentMode>();
+    private readonly Segment[] limited = [new("day", "Tag"), new("month", "Monat", Disabled: true), new("year", "Jahr")];
+    private readonly Segment[] items = [new("day", "Tag", @<IconCalendarBlank />), new("month", "Monat", @<IconCalendar />), new("year", "Jahr", @<IconList />)];
+    private string? view = "day", period = "month";
+    private SegmentedControlContentMode mode;
+    private bool disabled, rtl;
+}

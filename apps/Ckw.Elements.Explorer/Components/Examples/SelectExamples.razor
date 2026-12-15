@@ -1,0 +1,45 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <p>Fokussiere das geschlossene Feld und tippe «d». Die Liste öffnet sich und der Fokus wechselt zu Deutschland.
+        Mit Enter übernimmst du die Auswahl, mit Escape schliesst du die Liste ohne Änderung.</p>
+    <div class="controls">
+        <label>Beschriftung <input @bind="label" @bind:event="oninput" /></label>
+        <label>Platzhalter <input @bind="hint" /></label>
+        <label><input type="checkbox" @bind="disabled" /> Deaktiviert</label>
+        <label><input type="checkbox" @bind="optional" /> Optional</label>
+        <label><input type="checkbox" @bind="invalid" /> Fehler</label>
+    </div>
+    <Select Label="@label" Placeholder="@hint" Options="countries" @bind-Value="country" Disabled="disabled" Optional="optional" ErrorText="@(invalid ? error : null)" />
+    <p role="status">Auswahl: @(country ?? "keine")</p>
+</section>
+<section id="basic"><h2>Standard</h2><Select Label="Land" Options="countries" /></section>
+<section id="states"><h2>Zustände</h2>
+    @foreach (var state in new[] { "default", "hover", "focus-visible", "disabled", "error" })
+    {
+        <Select Label="@state" Options="countries" DefaultValue="ch" Disabled="@(state == "disabled")"
+                ErrorText="@(state == "error" ? error : null)" Class="@($"ckw-input-field--state-{state}")" />
+    }
+</section>
+<section id="specials"><h2>Zusatzinformationen</h2>
+    <Select Label="Reiseland" Options="countries" Optional ShowInfo OnInfoClick="@(() => help = !help)">
+        <Description>Nur verfügbare Länder sind wählbar.</Description>
+    </Select>
+    @if (help) { <p>Tippe die ersten Buchstaben des Landes. Die Suche überspringt deaktivierte Optionen.</p> }
+</section>
+<section id="controlled"><h2>Gebundener Wert</h2>
+    <Select Label="Lieferland" Options="countries" @bind-Value="destination" />
+    <p role="status">@destination</p><Button OnClick="@(() => destination = null)">Auswahl löschen</Button>
+</section>
+<section id="open"><h2>Öffnen und Schliessen steuern</h2>
+    <Button OnClick="@(() => open = true)">Liste öffnen</Button>
+    <Select Label="Wohnsitz" Options="countries" @bind-Open="open" />
+    <p role="status">@(open ? "Geöffnet" : "Geschlossen")</p>
+</section>
+
+@code {
+    private readonly SelectOption[] countries = [new("ch", "Schweiz"), new("de", "Deutschland"), new("at", "Österreich", true)];
+    private const string error = "Bitte ein Land wählen.";
+    private string label = "Land", hint = "Bitte wählen";
+    private string? country, destination = "ch";
+    private bool open, disabled, optional, invalid, help;
+}

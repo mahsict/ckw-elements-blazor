@@ -1,0 +1,61 @@
+@inherits FieldControl<string?>
+<div @attributes="AdditionalAttributes" @ref="Element" id="@InputId" role="radiogroup" dir="@Dir" class="@FieldClasses("ckw-segmented-control", Compact ? "ckw-segmented-control--compact" : null)" aria-label="@(Attribute("aria-label") ?? Label)" aria-describedby="@DescribedBy" aria-required="@(Required ? "true" : null)" aria-disabled="@(IsDisabled ? "true" : null)" data-disabled="@(IsDisabled ? "" : null)" data-ckw-segments>
+    <div class="ckw-segmented-control__indicator" aria-hidden="true" hidden></div>
+    @foreach (var segment in Segments)
+    {
+        var active = CurrentValue == segment.Value;
+        <button @key="segment.Value" type="button" role="radio" aria-checked="@(active ? "true" : "false")" aria-label="@(segment.AccessibleLabel ?? segment.Label)" disabled="@(IsDisabled || segment.Disabled)" data-disabled="@(IsDisabled || segment.Disabled ? "" : null)" data-state="@(active ? "checked" : "unchecked")" data-value="@segment.Value" tabindex="@(segment.Value == TabValue ? "0" : "-1")" class="@($"ckw-segmented-control__segment{(active ? " ckw-segmented-control__segment--active" : "")}{(Compact ? " ckw-segmented-control__segment--compact" : "")}")" @onclick="() => ChooseFromBrowser(segment.Value)">
+            @if (Compact)
+            {
+                <span class="ckw-segmented-control__compact-inner">@SegmentContent(segment, active)</span>
+            }
+            else { @SegmentContent(segment, active) }
+        </button>
+    }
+    <select class="ckw-blazor-native-field" aria-hidden="true" tabindex="-1" name="@Name" form="@Form" required="@Required" disabled="@IsDisabled" data-ckw-validation>
+        <option value="" selected="@(CurrentValue is null)"></option>
+        @foreach (var segment in Segments) { <option value="@segment.Value" selected="@(CurrentValue == segment.Value)">@segment.Label</option> }
+    </select>
+</div>
+@code {
+    /// <summary>At least two uniquely identified choices with accessible names.</summary>
+    [Parameter] public IReadOnlyList<Segment> Segments { get; set; } = [];
+    /// <summary>Label/icon arrangement.</summary>
+    [Parameter] public SegmentedControlContentMode ContentMode { get; set; }
+    /// <summary>Reading direction, ltr or rtl.</summary>
+    [Parameter] public string Dir { get; set; } = "ltr";
+    private bool Compact => ContentMode == SegmentedControlContentMode.IconCompact;
+    private string? TabValue => Segments.FirstOrDefault(s => s.Value == CurrentValue && !s.Disabled)?.Value ?? Segments.FirstOrDefault(s => !s.Disabled)?.Value;
+    /// <inheritdoc />
+    protected override string? DefaultWhenUnspecified => Segments.FirstOrDefault()?.Value;
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Dir is not ("ltr" or "rtl")) throw new ArgumentException("Dir must be ltr or rtl.", nameof(Dir));
+        if (Segments.Count < 2 || Segments.Any(s => string.IsNullOrEmpty(s.Value) || string.IsNullOrEmpty(s.Label) && string.IsNullOrEmpty(s.AccessibleLabel)) ||
+            Segments.Select(s => s.Value).Distinct().Count() != Segments.Count)
+            throw new ArgumentException("Supply at least two uniquely valued segments, each with an accessible label.", nameof(Segments));
+    }
+    /// <summary>Commits a choice requested by keyboard navigation.</summary>
+    [JSInvokable]
+    public async Task ChooseFromBrowser(string value)
+    {
+        if (!Segments.Any(s => s.Value == value && !s.Disabled)) return;
+        await SetValueAsync(value);
+        await InvokeAsync(StateHasChanged);
+    }
+    private RenderFragment SegmentContent(Segment segment, bool active) => @<text>
+        @if (ContentMode != SegmentedControlContentMode.Label && segment.Icon is not null)
+        {
+            <span class="ckw-segmented-control__icon" aria-hidden="true">@segment.Icon</span>
+        }
+        @if (segment.Label is not null)
+        {
+            <span class="@($"ckw-segmented-control__label{(Compact ? " ckw-segmented-control__label--compact" : "")}{(Compact && !active ? " ckw-segmented-control__label--faded" : "")}")">@segment.Label</span>
+        }
+    </text>;
+    /// <inheritdoc />
+    protected override ValueTask SynchronizeBrowserAsync() =>
+        InvokeBrowserAsync("syncSegments", Element, CurrentValue);
+}

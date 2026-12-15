@@ -1,0 +1,184 @@
+/**
+ * Inline Message Styles
+ *
+ * Uses only semantic design tokens from @ckwag/elements-tokens.
+ * Variants: Info, Success, Warning, Error.
+ * Flat surface: 1px border-light, no shadow.
+ * Optional actions slot below the body (Figma `Actions` slot + `Show Actions`).
+ * Responsive behavior follows the Figma Desktop/Mobile variants by default.
+ *
+ * Layout: the status bar is an inset flex item with rounded ends that stretches
+ * to the height of the content. The icon is as tall as one line of text and is
+ * top-aligned with the first line.
+ */
+
+/* ============================================
+   Root
+   ============================================ */
+
+.ckw-inline-message {
+  --ckw-inline-message-status-color: var(--status-info-border);
+  --ckw-inline-message-gap: var(--spacing-s);
+  --ckw-inline-message-icon-size: var(--spacing-xl);
+
+  display: flex;
+  gap: var(--ckw-inline-message-gap);
+  width: 100%;
+  max-width: 100%;
+  /* the 1px border sits inside the box (like the Figma inside stroke): subtract it so the content keeps its position */
+  padding: calc(var(--spacing-m) - var(--border-weight-s));
+  border: var(--border-weight-s) solid var(--border-light);
+  border-radius: var(--border-radius-m);
+  background-color: var(--background-card);
+  color: var(--text-primary);
+  font-family: var(--font-family-brand), sans-serif;
+  box-sizing: border-box;
+}
+
+.ckw-inline-message *,
+.ckw-inline-message *::before,
+.ckw-inline-message *::after {
+  box-sizing: border-box;
+}
+
+.ckw-inline-message--success {
+  --ckw-inline-message-status-color: var(--status-success-border);
+}
+
+.ckw-inline-message--warning {
+  --ckw-inline-message-status-color: var(--status-warning-border);
+}
+
+.ckw-inline-message--error {
+  --ckw-inline-message-status-color: var(--status-error-border);
+}
+
+/* ============================================
+   Status Bar
+   ============================================ */
+
+.ckw-inline-message__status {
+  flex: 0 0 var(--spacing-2xs);
+  align-self: stretch;
+  border-radius: var(--border-radius-full);
+  background-color: var(--ckw-inline-message-status-color);
+}
+
+/* ============================================
+   Content
+   ============================================ */
+
+.ckw-inline-message__content {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--ckw-inline-message-gap);
+  align-items: flex-start;
+}
+
+.ckw-inline-message__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--ckw-inline-message-icon-size);
+  width: var(--ckw-inline-message-icon-size);
+  height: var(--ckw-inline-message-icon-size);
+  color: var(--ckw-inline-message-status-color);
+}
+
+.ckw-inline-message__icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ckw-inline-message__text {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  /* long words and URLs wrap instead of sticking out of the box */
+  overflow-wrap: break-word;
+}
+
+.ckw-inline-message__title {
+  font-family: var(--font-family-brand), sans-serif;
+  font-size: var(--body-m-emphasized-size);
+  line-height: var(--body-m-emphasized-height);
+  font-weight: var(--body-m-emphasized-weight);
+  color: var(--text-primary);
+}
+
+.ckw-inline-message__body {
+  font-family: var(--font-family-brand), sans-serif;
+  font-size: var(--body-m-size);
+  line-height: var(--body-m-height);
+  font-weight: var(--body-m-weight);
+  color: var(--text-primary);
+}
+
+/* Actions slot: free content below the body, in the text column, wrapping on narrow widths. */
+.ckw-inline-message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-m);
+  row-gap: var(--spacing-xs);
+  margin-top: var(--spacing-s);
+}
+
+/* ============================================
+   Mobile Breakpoint
+   ============================================ */
+
+.ckw-inline-message--breakpoint-mobile {
+  --ckw-inline-message-gap: var(--spacing-xs);
+  --ckw-inline-message-icon-size: var(--spacing-l);
+}
+
+.ckw-inline-message--breakpoint-mobile .ckw-inline-message__title {
+  font-size: var(--body-s-emphasized-size);
+  line-height: var(--body-s-emphasized-height);
+  font-weight: var(--body-s-emphasized-weight);
+}
+
+.ckw-inline-message--breakpoint-mobile .ckw-inline-message__body {
+  font-size: var(--body-s-size);
+  line-height: var(--body-s-height);
+  font-weight: var(--body-s-weight);
+}
+
+@media (max-width: 767px) {
+  .ckw-inline-message:not(.ckw-inline-message--breakpoint-desktop) {
+    --ckw-inline-message-gap: var(--spacing-xs);
+    --ckw-inline-message-icon-size: var(--spacing-l);
+  }
+
+  .ckw-inline-message:not(.ckw-inline-message--breakpoint-desktop) .ckw-inline-message__title {
+    font-size: var(--body-s-emphasized-size);
+    line-height: var(--body-s-emphasized-height);
+    font-weight: var(--body-s-emphasized-weight);
+  }
+
+  .ckw-inline-message:not(.ckw-inline-message--breakpoint-desktop) .ckw-inline-message__body {
+    font-size: var(--body-s-size);
+    line-height: var(--body-s-height);
+    font-weight: var(--body-s-weight);
+  }
+}
+
+/* ============================================
+   Windows High Contrast (forced colors)
+   Backgrounds are replaced there: the border keeps the shape and the
+   status bar keeps its colour as a system colour.
+   ============================================ */
+
+@media (forced-colors: active) {
+  .ckw-inline-message {
+    border-color: CanvasText;
+  }
+
+  .ckw-inline-message__status {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}

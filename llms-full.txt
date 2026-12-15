@@ -1,0 +1,71 @@
+# CKW Elements for Blazor: application guide
+
+Use Ckw.Elements.Blazor from GitHub Packages (authenticated NuGet source
+https://nuget.pkg.github.com/mahsict/index.json) or a local .nupkg.
+Supported host: .NET 10 or .NET 11 Blazor Web App with Interactive Server.
+Register AddRazorComponents().AddInteractiveServerComponents(), MapStaticAssets()
+and MapRazorComponents<App>().AddInteractiveServerRenderMode(). Set the interactive
+render mode on Routes and HeadOutlet, not on individual templated children.
+
+Load _content/Ckw.Elements.Blazor/tokens.css then _content/Ckw.Elements.Blazor/styles.css.
+Alternatively use tokens.layered.css then styles.layered.css, not both pairs.
+Keep paths relative to the application base. The package contains the JS module,
+not Gotham fonts. Import Ckw.Elements.Blazor and Ckw.Elements.Blazor.Icons.
+
+## Composition
+
+- Button: use OnClick for actions, Href for navigation, Type="submit" for form
+  submission. ButtonVariant.Primary, Secondary, Tertiary; ButtonSize.Large,
+  Medium, Small. Loading blocks repeat activation. FullWidth fills the parent.
+- TextLink: use Href, External, TextLinkVariant.Inline in prose, or Standalone
+  with TextLinkSize. For NavLink, render link.Attributes and link.ChildContent
+  in LinkTemplate. Supply LeadingIcon or TrailingIcon with named ChildContent.
+- Card wraps CardHeader (CardTitle and CardDescription), CardContent, CardFooter.
+  Use CardPadding.Large or Medium. A Card with Href is a single link: do not nest
+  other interactive elements. ShowChevron controls its visual affordance.
+- KeyValueList renders KeyValueItem children. Give each a Label and ChildContent.
+  Choose KeyValueListLayout.Stacked for narrow layouts, Total for a summary row.
+- Badge uses BadgeStatus and BadgeSize. Always include meaningful text.
+  InlineMessage accepts Title, ChildContent, Actions, Icon and InlineMessageStatus.
+  LoadingSpinnerVariant.Inline follows currentColor. Announce progress with text.
+- Decorative icons: <IconSearch />. Meaningful icons: <IconSearch Title="Suchen" />.
+  Runtime names: <Icon Name="search" />. Use IconCatalog.Metadata for discovery.
+
+## Fields
+
+Use Label or LabelContent, Description, ErrorText, Required, Disabled, Optional
+and OnInfoClick where supported. Prefer @bind-Value for model-owned fields.
+DefaultValue initializes internal state only. A callback alone is not binding.
+EditForm requires ValueExpression for explicit Value; @bind-Value supplies it.
+
+```razor
+<InputField Label="Name" @bind-Value="name" />
+<PasswordInput Label="Passwort" @bind-Value="password" @bind-Visible="visible" />
+<CheckboxGroup Label="Kontakt">
+    <Checkbox Label="E-Mail" @bind-Value="mail" />
+</CheckboxGroup>
+<RadioGroup Label="Versand" Options="methods" @bind-Value="method" />
+<Select Label="Land" Options="countries" @bind-Value="country" />
+<SegmentedControl Label="Ansicht" Segments="views" @bind-Value="view" />
+
+@code {
+    private string? name, password, method, country, view = "day";
+    private bool visible;
+    private bool? mail = false;
+    private readonly RadioGroupOption[] methods = [new("mail", "E-Mail"), new("post", "Post")];
+    private readonly SelectOption[] countries = [new("ch", "Schweiz"), new("de", "Deutschland")];
+    private readonly Segment[] views = [new("day", "Tag"), new("year", "Jahr")];
+}
+```
+
+Checkbox null means indeterminate. Use distinct nonempty option values and a
+visible label or AccessibleLabel on every segment. Select supports @bind-Open
+and needs a browser with the Popover API. With the closed trigger focused,
+typing opens the list and focuses a matching enabled option. Enter or Space
+selects it; Escape closes without committing. Set the bound value to null to
+restore the placeholder. Do not log password contents.
+Additional native attributes can set aria-* and data-*. Use Class for styling.
+See /components/{name} in the Explorer for live parameters and full examples.
+Use the family route for child components: /components/Card for CardHeader,
+/components/Checkbox for CheckboxGroup and /components/KeyValueList for KeyValueItem.
+The source view shows the embedded Razor file, not live playground settings.

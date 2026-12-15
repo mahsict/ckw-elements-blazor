@@ -1,0 +1,33 @@
+@inherits FieldControl<string?>
+<div @attributes="AdditionalAttributes" @ref="Element" id="@InputId" role="radiogroup" class="@FieldClasses("ckw-input-field", "ckw-choice-group")" aria-labelledby="@($"{InputId}-label")" aria-describedby="@DescribedBy" aria-invalid="@(Invalid ? "true" : Attribute("aria-invalid"))" aria-required="@(Required ? "true" : null)">
+    <FieldFrame Field="this" Group="true">
+        <div class="ckw-choice-group__options">
+            @foreach (var option in Options)
+            {
+                var optionId = $"{InputId}-{Options.IndexOf(option)}";
+                <div @key="option.Value" class="@($"ckw-radio{(Invalid ? " ckw-radio--error" : "")}{(IsDisabled || option.Disabled ? " ckw-radio--disabled" : "")}")">
+                    <span class="ckw-radio__control">
+                        <input id="@optionId" class="ckw-radio__circle" type="radio" name="@(Name ?? InputId)" form="@Form" value="@option.Value" checked="@(CurrentValue == option.Value)" disabled="@(IsDisabled || option.Disabled)" required="@Required" aria-invalid="@(Invalid ? "true" : null)" aria-describedby="@JoinIds(DescribedBy, option.Description is null ? null : $"{optionId}-description")" @onchange="() => Choose(option)" />
+                        <span class="ckw-radio__dot" aria-hidden="true"></span>
+                    </span>
+                    <span class="ckw-radio__text">
+                        <label class="ckw-radio__label" for="@optionId">@if (option.LabelContent is not null) { @option.LabelContent } else { @option.Label }</label>
+                        @if (option.Description is not null) { <span id="@($"{optionId}-description")" class="ckw-input-field__description ckw-radio__description">@option.Description</span> }
+                    </span>
+                </div>
+            }
+        </div>
+    </FieldFrame>
+</div>
+@code {
+    /// <summary>Available choices, each with a unique value.</summary>
+    [Parameter] public IList<RadioGroupOption> Options { get; set; } = [];
+    private Task Choose(RadioGroupOption option) => option.Disabled ? Task.CompletedTask : SetValueAsync(option.Value);
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Options.Select(o => o.Value).Distinct().Count() != Options.Count)
+            throw new ArgumentException("Radio option values must be unique.", nameof(Options));
+    }
+}

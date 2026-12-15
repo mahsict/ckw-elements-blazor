@@ -1,54 +1,44 @@
-# CKW Elements
+# CKW Elements for Blazor
 
-CKW Elements is CKW's React design system. Use it through package imports, not copied Storybook output.
+This fork ports CKW Elements to native Razor components on .NET 10 and 11.
+Use Blazor Interactive Server. WebAssembly and Auto are not supported targets.
+The Razor Class Library contains all components, design styles and generated icons.
+
+## Blazor preview
+
+- Install `Ckw.Elements.Blazor` from the authenticated GitHub Packages feed or a local package. See `MIGRATION.md` for setup, versions and API mappings.
+- Configure Interactive Server in the host. Load `_content/Ckw.Elements.Blazor/tokens.css` before `_content/Ckw.Elements.Blazor/styles.css`. Do not also load npm CSS.
+- Import `Ckw.Elements.Blazor` and `Ckw.Elements.Blazor.Icons` in `_Imports.razor`.
+- Use PascalCase parameters and Razor fragments. For forms prefer `@bind-Value`; use `DefaultValue` for internal state. Checkbox values are nullable booleans.
+- Check `src/Ckw.Elements.Blazor/Components`, `src/Ckw.Elements.Blazor/Forms` and the local Explorer in `apps/Ckw.Elements.Explorer`. See `AGENTS.md` for bUnit and Playwright checks.
+
+```razor
+<InputField Label="Name" @bind-Value="name" />
+<Button Variant="ButtonVariant.Primary" OnClick="Clear">Clear</Button>
+
+@code {
+    private string? name;
+    private void Clear() => name = null;
+}
+```
+
+## Local Explorer
+
+Run `dotnet run --project apps/Ckw.Elements.Explorer -f net11.0 --launch-profile http` from the repository root.
+At http://localhost:5261 use `/components/Select` for a playground, Razor source and parameter tables.
+Use `/icons` for snippets and `/foundations` for token names and typography.
+The Explorer serves `/llms-full.txt`, `/DESIGN.md`, `/ckw-components.md` and `/ckw-prototyping.md`.
+The other paths below are repository paths, not Explorer routes.
 
 ## Repository Resources
 
 - Agent instructions: AGENTS.md
-- Architecture: ARCHITECTURE.md
+- Razor library and usage: src/Ckw.Elements.Blazor/README.md
+- Library and token architecture: ARCHITECTURE.md
 - Pipeline guide: PIPELINE.md
 - Design summary: DESIGN.md
 - Known issues: KNOWN_ISSUES.md
 - Release process: RELEASE.md
-- Token package: packages/tokens (`@ckwag/elements-tokens`)
-- Icon package: packages/icons (`@ckwag/elements-icons`)
-- Icon guide (standard, Figma to repo pipeline, deprecation policy): packages/icons/CONTRIBUTING.md
-- Component package: packages/components (`@ckwag/elements`)
-- Storybook app: apps/storybook
-- Deployed-agent entrypoint: apps/storybook/public/llms.txt
-- Full deployed-agent guide: apps/storybook/public/llms-full.txt
-- CKW Figma design system: https://www.figma.com/design/wGx1Y74QZIsy40UATyN6bI/%F0%9F%92%A0-CKW-Elements-%C2%B7-Design-System
-
-## Package Usage
-
-```css
-@import '@ckwag/elements-tokens/tokens.css';
-```
-
-```tsx
-import React from 'react';
-import { IconSearch } from '@ckwag/elements-icons';
-import {
-  Badge,
-  Button,
-  InlineMessage,
-  InputField,
-  LoadingSpinner,
-  PasswordInput,
-  SegmentedControl,
-  Select,
-} from '@ckwag/elements';
-```
-
-## Core Rules
-
-- Components use semantic tokens only.
-- Do not use primitive color tokens in product components.
-- Prop values are lowercase in code (`variant="primary"`, `status="error"`); Figma uses Title Case.
-- Brand color is green, not blue.
-- Font is Gotham through `var(--font-family-brand), sans-serif`.
-- Keep `import React from 'react';` in TSX files in this repository.
-- Do not introduce Turborepo, Nx, Tailwind, or ESLint unless explicitly requested.
-- Tests run in real Chromium with Vitest browser mode (`pnpm test`): component tests in
-  `packages/components/src/<Component>/<Component>.test.tsx`, every story through `@storybook/addon-vitest`,
-  both checked with axe. Never use jsdom.
+- Full component overview: llms-full.txt
+- Component and prototyping guides: skills/ckw-components.md, skills/ckw-prototyping.md
+- Canonical icons: packages/icons/svg/manifest.json, IconCatalog.Metadata
