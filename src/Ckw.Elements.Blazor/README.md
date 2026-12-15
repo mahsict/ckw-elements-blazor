@@ -31,7 +31,7 @@ For source builds, generate the existing token CSS first. Run
 For a local build, use the directory containing the `.nupkg` as the source:
 
 ```sh
-dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.1 --source ./artifacts/packages
+dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2 --source ./artifacts/packages
 ```
 
 After the preview workflow succeeds, you can instead use GitHub Packages
@@ -55,5 +55,5 @@ personal access token (classic) with `read:packages`. Reference it from
 ```
 
 ```sh
-dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.1
+dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2
 ```

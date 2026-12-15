@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Hosting;
+using System.Net;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -14,8 +14,7 @@ namespace Ckw.Elements.Blazor.BrowserTests;
 /// </summary>
 public sealed class ExplorerFixture : IAsyncLifetime
 {
-  private readonly WebApplicationFactory<global::Program> factory = new WebApplicationFactory<global::Program>()
-    .WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
+  private readonly WebApplicationFactory<global::Program> factory = new();
   private IPlaywright? playwright;
 
   /// <summary>Base address of the running explorer, ending with a slash.</summary>
@@ -27,11 +26,11 @@ public sealed class ExplorerFixture : IAsyncLifetime
   /// <inheritdoc />
   public async Task InitializeAsync()
   {
-    factory.UseKestrel(0);
+    // Each target framework starts its own host in parallel.
+    factory.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
     factory.StartServer();
-    var address = factory.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses
-      .First(a => a.StartsWith("http://", StringComparison.Ordinal));
-    BaseAddress = new Uri(address.Replace("[::]", "127.0.0.1", StringComparison.Ordinal).TrimEnd('/') + "/");
+    var addresses = factory.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+    BaseAddress = new Uri(addresses.Addresses.Single());
 
     playwright = await Playwright.CreateAsync();
     var channel = Environment.GetEnvironmentVariable("CKW_BROWSER_CHANNEL");

@@ -80,14 +80,14 @@ personal access token (classic) with `read:packages`. Reference it from
 ```
 
 ```sh
-dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.1
+dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2
 ```
 
 To build a package locally after the source assets and project have been built:
 
 ```sh
 dotnet pack src/Ckw.Elements.Blazor -c Release -o artifacts/packages
-dotnet add path/to/Consumer.csproj package Ckw.Elements.Blazor --version 0.1.0-preview.1 --source ./artifacts/packages
+dotnet add path/to/Consumer.csproj package Ckw.Elements.Blazor --version 0.1.0-preview.2 --source ./artifacts/packages
 ```
 
 Import `Ckw.Elements.Blazor` and `Ckw.Elements.Blazor.Icons` in `_Imports.razor`.
