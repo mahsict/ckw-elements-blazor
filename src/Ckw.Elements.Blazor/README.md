@@ -2,7 +2,7 @@
 
 Native Razor components, form controls, SVG icons and design tokens for .NET 10
 and 11 Blazor Web Apps using Interactive Server. This preview does not target
-WebAssembly or Auto. React remains the comparison reference during migration.
+WebAssembly or Auto. Use the local Explorer for playgrounds and example source.
 
 ## Application setup
 
@@ -42,7 +42,7 @@ with Popover API support.
 
 ## Installation
 
-Preview `0.1.0-preview.2` was published to GitHub Packages, not nuget.org.
+Use the version listed in GitHub Packages, not nuget.org.
 The feed requires authentication even for public packages: use a
 personal access token (classic) with `read:packages`. Reference it from
 `nuget.config` through environment variables instead of storing the token:
@@ -64,7 +64,7 @@ personal access token (classic) with `read:packages`. Reference it from
 With both environment variables set, run from your app directory:
 
 ```sh
-dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2
+dotnet add package Ckw.Elements.Blazor --prerelease
 ```
 
 Alternatively, use the absolute path to the folder containing a locally built

@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PackageId>Ckw.Elements.Blazor</PackageId>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
     <Description>Preview of CKW Elements for Blazor Interactive Server on .NET 10 and 11. Includes native Razor components, form controls, SVG icons and token CSS.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/mahsict/ckw-elements-blazor</RepositoryUrl>
@@ -21,15 +21,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <_CkwCss Include="../../packages/components/src/**/*.css" />
-    <Content Remove="wwwroot/tokens.css;wwwroot/css/**" />
+    <Content Remove="wwwroot/tokens.css" />
     <Content Include="wwwroot/tokens.css" />
-    <Content Include="@(_CkwCss->'wwwroot/css/%(RecursiveDir)%(Filename)%(Extension)')" />
   </ItemGroup>
   <Target Name="StageDesignAssets" BeforeTargets="ResolveProjectStaticWebAssets">
     <Error Condition="!Exists('../../packages/tokens/dist/tokens.css')"
            Text="Token CSS is missing. Run pnpm --filter @ckwag/elements-tokens run build before building the repository. NuGet consumers do not need Node." />
     <Copy SourceFiles="../../packages/tokens/dist/tokens.css" DestinationFiles="wwwroot/tokens.css" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(_CkwCss)" DestinationFiles="@(_CkwCss->'wwwroot/css/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

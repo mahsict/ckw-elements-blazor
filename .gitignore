@@ -25,16 +25,9 @@ Thumbs.db
 *.log
 npm-debug.log*
 pnpm-debug.log*
-.npm-pack-cache/
 
 # Build cache
 .cache/
-
-# Storybook build output
-storybook-static/
-
-# TypeScript build info
-*.tsbuildinfo
 
 # Playwright
 tests/screenshots/
@@ -47,10 +40,6 @@ token-drop/*.json
 # Personal Claude Code settings
 .claude/settings.local.json
 
-# Vitest / Storybook test output
-.vitest/
-__screenshots__/
-
 # .NET
 **/bin/
 **/obj/
@@ -58,4 +47,3 @@ artifacts/
 TestResults/
 src/Ckw.Elements.Blazor/wwwroot/generated/
 src/Ckw.Elements.Blazor/wwwroot/tokens.css
-src/Ckw.Elements.Blazor/wwwroot/css/

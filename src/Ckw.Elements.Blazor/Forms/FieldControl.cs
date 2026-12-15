@@ -92,6 +92,7 @@ public abstract class FieldControl<TValue> : CkwComponent, IAsyncDisposable
   private DotNetObjectReference<FieldControl<TValue>>? reference;
   private IJSObjectReference? browser;
   private bool disposed;
+  private bool connecting;
 
   /// <inheritdoc />
   public override async Task SetParametersAsync(ParameterView parameters)
@@ -142,14 +143,31 @@ public abstract class FieldControl<TValue> : CkwComponent, IAsyncDisposable
   /// <inheritdoc />
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {
-    if (disposed) return;
+    if (disposed || connecting) return;
+    connecting = browser is null;
     try
     {
-      Module ??= await JavaScript.InvokeAsync<IJSObjectReference>("import", "./_content/Ckw.Elements.Blazor/js/fields.js");
+      if (Module is null)
+      {
+        var module = await JavaScript.InvokeAsync<IJSObjectReference>("import", "./_content/Ckw.Elements.Blazor/js/fields.js");
+        if (disposed)
+        {
+          await module.DisposeAsync();
+          return;
+        }
+        Module = module;
+      }
       if (browser is null)
       {
         reference ??= DotNetObjectReference.Create(this);
-        browser = await Module.InvokeAsync<IJSObjectReference>("connectField", Element, reference);
+        var connection = await Module.InvokeAsync<IJSObjectReference>("connectField", Element, reference);
+        if (disposed)
+        {
+          await connection.InvokeVoidAsync("dispose");
+          await connection.DisposeAsync();
+          return;
+        }
+        browser = connection;
       }
       await SynchronizeBrowserAsync();
     }
@@ -157,6 +175,12 @@ public abstract class FieldControl<TValue> : CkwComponent, IAsyncDisposable
     {
       Logger.LogDebug(exception, "CKW field initialization interrupted by circuit disconnection.");
     }
+    catch (JSException exception) when (disposed)
+    {
+      // A sibling's failed import can already have triggered the host's error boundary.
+      Logger.LogDebug(exception, "CKW browser initialization ended after the field was removed.");
+    }
+    finally { connecting = false; }
   }
 
   /// <summary>Reconciles browser-owned properties after a parent accepts or rejects a change.</summary>

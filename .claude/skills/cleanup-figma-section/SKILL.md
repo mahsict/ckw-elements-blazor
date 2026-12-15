@@ -127,7 +127,7 @@ with their row.
 
 ## Component internals
 
-Layer names inside the component set mirror the code's BEM elements (`packages/components/src/<Component>/`),
+Layer names inside the component set mirror the code's BEM elements (`src/Ckw.Elements.Blazor/wwwroot/css/<Component>/`),
 in Title Case: for Inline Message these are `Status Bar`, `Content`, `Icon`, `Text`, `Title`, `Body`. Every variant
 uses the same names, including nested instances (no `Icon` here and `Icon/placeholder` there).
 

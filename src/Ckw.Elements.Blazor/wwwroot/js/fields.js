@@ -62,6 +62,7 @@ function connectSelect(trigger, reference) {
   let query = '';
   let lastType = 0;
   let startAtEnd = false;
+  let pendingSearch = '';
   const choices = () => [...popup.querySelectorAll('[role=option]:not([data-disabled])')];
   const request = (value) => reference.invokeMethodAsync('RequestOpen', value).catch(report);
   const highlight = (option) => {
@@ -76,13 +77,15 @@ function connectSelect(trigger, reference) {
     lastType = now;
     const needle = [...query].every((c) => c === key) ? key : query;
     const items = choices();
-    const start = Math.max(0, items.indexOf(document.activeElement) + 1);
-    const ordered = [...items.slice(start), ...items.slice(0, start)];
-    highlight(
-      ordered.find((o) =>
-        o.textContent.trim().toLocaleLowerCase().startsWith(needle.toLocaleLowerCase()),
-      ) ?? document.activeElement,
+    const start = Math.max(
+      0,
+      items.indexOf(document.activeElement) + (needle.length === 1 ? 1 : 0),
     );
+    const ordered = [...items.slice(start), ...items.slice(0, start)];
+    const match = ordered.find((o) =>
+      o.textContent.trim().toLocaleLowerCase().startsWith(needle.toLocaleLowerCase()),
+    );
+    if (match) highlight(match);
   };
   const keydown = (event) => {
     if (trigger.disabled) return;
@@ -124,8 +127,11 @@ function connectSelect(trigger, reference) {
         highlight(items[next]);
       }
     } else if (key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
-      if (!open) request(true);
-      search(key);
+      if (open) search(key);
+      else {
+        pendingSearch += key;
+        request(true);
+      }
     }
   };
   const outside = (event) => {
@@ -176,8 +182,12 @@ function connectSelect(trigger, reference) {
           highlight(
             items.find((o) => o.dataset.value === value) ?? (startAtEnd ? items.at(-1) : items[0]),
           );
+          for (const key of pendingSearch) search(key);
+          pendingSearch = '';
+          startAtEnd = false;
         }
       } else if (popup.matches(':popover-open')) {
+        query = '';
         const wasInside = popup.contains(document.activeElement);
         popup.hidePopover();
         if (restore && wasInside) trigger.focus();

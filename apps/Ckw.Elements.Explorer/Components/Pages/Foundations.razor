@@ -3,32 +3,96 @@
 <PageTitle>CKW Design Tokens</PageTitle>
 <h1>Design Tokens</h1>
 <p>Die Werte stammen direkt aus dem bestehenden DTCG-Export. Farben in Komponenten verwenden semantische Tokens.</p>
+<nav aria-label="Grundlagen" class="example-row">
+    <a href="foundations#tokens">Farben, Abstände, Rahmen und Schatten</a>
+    <a href="foundations#typography">Typografie</a>
+    <a href="foundations#logo">Logo</a>
+    <a href="icons">Icons</a>
+</nav>
+<h2 id="tokens">Token-Katalog</h2>
+<div class="controls">
+    <label>Gruppe <select @bind="group">
+        <option value="">Alle</option>
+        @foreach (var item in tokens.Select(t => t.Group).Distinct()) { <option>@item</option> }
+    </select></label>
+    <label>Tokens suchen <input type="search" @bind="search" @bind:event="oninput" /></label>
+</div>
 <table>
-    <thead><tr><th>Pfad</th><th>Typ</th><th>Wert</th></tr></thead>
+    <thead><tr><th>Vorschau</th><th>Pfad</th><th>Wert</th></tr></thead>
     <tbody>
-        @foreach (var token in tokens)
+        @foreach (var token in tokens.Where(t => (group == "" || t.Group == group) && t.Path.Contains(search, StringComparison.OrdinalIgnoreCase)))
         {
-            <tr><td>@token.Path</td><td>@token.Type</td><td><code>@token.Value</code></td></tr>
+            <tr>
+                <td><span class="swatch" style="@token.Style" aria-hidden="true"></span></td>
+                <td>@token.Path<br /><code>var(--@token.Name)</code></td>
+                <td><code>@token.Value</code></td>
+            </tr>
         }
     </tbody>
 </table>
+<h2 id="typography">Typografie</h2>
+<div class="controls">
+    <label>Ansicht <select @bind="mode"><option value="desktop">Desktop</option><option value="mobile">Mobil</option></select></label>
+    <label>Vorschautext <input @bind="sample" @bind:event="oninput" /></label>
+</div>
+@foreach (var item in typography.Where(t => t.Mode == mode))
+{
+    <div class="example">
+        <code>@item.Name · @item.Size / @item.Height · @item.Weight</code>
+        <p style="@($"font-size:{item.Size};line-height:{item.Height};font-weight:{Weight(item.Weight)}")">@sample</p>
+    </div>
+}
+<h2 id="logo">Logo</h2>
+<p>Das Logo ist eine geschützte Marke der CKW AG. Die Verwendung in der Dokumentation erteilt keine Lizenz zur Weiterverwendung.</p>
+<div class="example-row">
+    <img class="logo-preview" src="logo-default.svg" alt="CKW auf hellem Hintergrund" />
+    <div class="on-dark"><img class="logo-preview" src="logo-inverted.svg" alt="CKW auf dunklem Hintergrund" /></div>
+</div>
 @code {
-    private readonly List<(string Path, string Type, string Value)> tokens = [];
+    private string search = "", group = "", mode = "desktop", sample = "Energie für morgen";
+    private static int Weight(string name) => name switch
+    {
+        "Book" => 325, "Medium" => 500, "Bold" => 700,
+        _ => throw new InvalidDataException($"Unknown font weight: {name}")
+    };
+    private readonly List<(string Path, string Group, string Name, string Value, string Style)> tokens = [];
+    private readonly List<(string Mode, string Name, string Size, string Height, string Weight)> typography = [];
     protected override void OnInitialized()
     {
         using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Data", "tokens.json"));
         using var document = JsonDocument.Parse(stream);
-        Visit(document.RootElement, "");
+        foreach (var scope in new[] { "semantic", "primitive" })
+            Visit(document.RootElement.GetProperty(scope), scope);
+        foreach (var screen in document.RootElement.GetProperty("typography").EnumerateObject())
+        {
+            foreach (var style in screen.Value.EnumerateObject())
+            {
+                string Value(string part) => style.Value.GetProperty(part).GetProperty("$value").ToString();
+                typography.Add((screen.Name, style.Name, Value("size"), Value("height"), Value("weight")));
+            }
+        }
     }
     private void Visit(JsonElement node, string path)
     {
         if (node.ValueKind != JsonValueKind.Object) return;
         if (node.TryGetProperty("$value", out var value))
         {
-            tokens.Add((path, node.TryGetProperty("$type", out var type) ? type.GetString() ?? "" : "", value.ToString()));
+            var parts = path.Split('.');
+            var name = string.Join('-', parts.Skip(parts[0] == "semantic" ? 2 : 1));
+            var css = $"var(--{name})";
+            var style = parts[1] switch
+            {
+                "color" or "gradient" => $"background:{css}",
+                "shadow" => $"box-shadow:{css}",
+                "spacing" => $"width:{css};background:var(--interactive-primary)",
+                "border-weight" => $"border-width:{css}",
+                "border-radius" => $"border-radius:{css}",
+                _ => ""
+            };
+            tokens.Add((path, $"{parts[0]}.{parts[1]}", name, value.ToString(), style));
             return;
         }
         foreach (var property in node.EnumerateObject())
-            if (!property.Name.StartsWith('$')) Visit(property.Value, path.Length == 0 ? property.Name : $"{path}.{property.Name}");
+            if (!property.Name.StartsWith('$')) Visit(property.Value, $"{path}.{property.Name}");
     }
 }

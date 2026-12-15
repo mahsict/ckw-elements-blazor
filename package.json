@@ -4,30 +4,21 @@
   "version": "0.0.0",
   "type": "module",
   "license": "Apache-2.0",
-  "description": "CKW Elements for Blazor — shared design assets and React reference workspace",
+  "description": "Internal design asset tooling for CKW Elements for Blazor",
   "scripts": {
-    "build": "pnpm -r run build",
-    "lint": "pnpm -r run lint",
-    "test": "pnpm --filter @ckwag/elements --filter @ckwag/elements-storybook run test",
-    "typecheck": "pnpm --filter @ckwag/elements-icons run build && tsc -p packages/components && tsc -p apps/storybook",
+    "assets:build": "pnpm --filter @ckwag/elements-tokens run build && pnpm icons:generate",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "release:build": "pnpm --filter @ckwag/elements-tokens run build && pnpm --filter @ckwag/elements-icons run build && pnpm --filter @ckwag/elements run build",
-    "release:check": "node scripts/validate-release.mjs",
-    "release:pack": "npm pack ./packages/tokens --dry-run --cache ./.npm-pack-cache && npm pack ./packages/icons --dry-run --cache ./.npm-pack-cache && npm pack ./packages/components --dry-run --cache ./.npm-pack-cache",
-    "release:validate": "pnpm icons:check && pnpm docs:check && pnpm format:check && pnpm typecheck && pnpm release:build && pnpm test && pnpm release:check && pnpm release:pack",
     "tokens:sync": "pnpm --filter @ckwag/elements-tokens run tokens:sync",
-    "icons:generate": "pnpm --filter @ckwag/elements-icons run generate",
-    "icons:check": "pnpm --filter @ckwag/elements-icons run check",
+    "icons:generate": "node scripts/generate-blazor-icons.mjs && pnpm figma:icons",
+    "icons:check": "node scripts/generate-blazor-icons.mjs --check && node scripts/generate-icon-code-connect.mjs --check",
     "icons:sync": "node packages/icons/sync-from-figma.mjs",
-    "docs:sync": "node scripts/sync-public-docs.mjs",
-    "docs:check": "node scripts/sync-public-docs.mjs --check",
-    "figma:parse": "figma connect parse --exit-on-unreadable-files",
+    "figma:parse": "figma connect parse --skip-update-check --exit-on-unreadable-files",
     "figma:publish": "FIGMA_ACCESS_TOKEN=\"${FIGMA_ACCESS_TOKEN:-$(security find-generic-password -s ckw-figma-code-connect -w 2>/dev/null)}\" figma connect publish --exit-on-unreadable-files",
     "figma:token": "security add-generic-password -U -a \"$USER\" -s ckw-figma-code-connect -w",
     "tokens:check": "node scripts/check-css-vars.mjs",
-    "figma:icons": "pnpm --filter @ckwag/elements-icons run build && node scripts/generate-icon-code-connect.mjs"
+    "figma:icons": "node scripts/generate-icon-code-connect.mjs"
   },
   "engines": {
     "node": ">=22",
@@ -53,7 +44,6 @@
     "@figma/code-connect": "^2.1.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.2",
-    "prettier": "^3.10.1",
-    "typescript": "^7.0.2"
+    "prettier": "^3.10.1"
   }
 }

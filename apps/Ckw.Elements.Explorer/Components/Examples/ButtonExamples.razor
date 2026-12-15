@@ -1,0 +1,72 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Text <input @bind="text" @bind:event="oninput" /></label>
+        <label>Variante <select @bind="variant">@foreach (var v in variants) { <option>@v</option> }</select></label>
+        <label>Grösse <select @bind="size">@foreach (var s in sizes) { <option>@s</option> }</select></label>
+        <label><input type="checkbox" @bind="disabled" /> Deaktiviert</label>
+        <label><input type="checkbox" @bind="loading" /> Ladend</label>
+        <label><input type="checkbox" @bind="wide" /> Volle Breite</label>
+        <label><input type="checkbox" @bind="leading" /> Icon links</label>
+        <label><input type="checkbox" @bind="trailing" /> Icon rechts</label>
+    </div>
+    <Button Variant="variant" Size="size" Disabled="disabled" Loading="loading" FullWidth="wide"
+            LeadingIcon="@(leading ? download : null)" TrailingIcon="@(trailing ? arrow : null)"
+            OnClick="@(() => clicks++)">@(string.IsNullOrWhiteSpace(text) ? "Button" : text)</Button>
+    <p role="status">Klicks: @clicks</p>
+</section>
+<section id="basic"><h2>Standard</h2><Button>Speichern</Button></section>
+<section id="variants"><h2>Hierarchie</h2>
+    @foreach (var v in variants) { <Button Variant="v">@v</Button> }
+</section>
+<section id="sizes"><h2>Grössen</h2>
+    @foreach (var s in sizes) { <Button Size="s">@s</Button> }
+</section>
+<section id="states"><h2>Zustände</h2>
+    @foreach (var v in variants)
+    {
+        <div class="example-row">
+            <Button Variant="v">@v</Button>
+            <Button Variant="v" Class="ckw-button--state-hover">Hover</Button>
+            <Button Variant="v" Class="ckw-button--state-active">Gedrückt</Button>
+            <Button Variant="v" Class="ckw-button--state-focus-visible">Fokus</Button>
+            <Button Variant="v" Disabled>Deaktiviert</Button>
+        </div>
+    }
+</section>
+<section id="loading"><h2>Laden</h2>
+    @foreach (var v in variants) { <Button Variant="v" Loading>Speichert</Button> }
+</section>
+<section id="icons"><h2>Icons</h2>
+    <Button LeadingIcon="download">Herunterladen</Button>
+    <Button TrailingIcon="arrow">Weiter</Button>
+    <Button LeadingIcon="download" TrailingIcon="arrow">Zum Download</Button>
+</section>
+<section id="as-link"><h2>Navigation</h2>
+    <Button Href="usage">Anleitung</Button><Button Href="usage" Disabled>Gesperrt</Button>
+</section>
+<section id="container"><h2>Breite</h2><Button>Automatisch</Button><Button FullWidth>Volle Breite</Button></section>
+<section id="all-variants"><h2>Alle Kombinationen</h2>
+    @foreach (var v in variants)
+    {
+        @foreach (var s in sizes)
+        {
+            <div class="example-row">
+                <Button Variant="v" Size="s">@($"{v} / {s}")</Button>
+                <Button Variant="v" Size="s" Disabled>@($"{v} / {s}")</Button>
+            </div>
+        }
+    }
+</section>
+
+@code {
+    private static readonly ButtonVariant[] variants = Enum.GetValues<ButtonVariant>();
+    private static readonly ButtonSize[] sizes = Enum.GetValues<ButtonSize>();
+    private RenderFragment download => @<IconDownload />;
+    private RenderFragment arrow => @<IconArrowRight />;
+    private ButtonVariant variant;
+    private ButtonSize size;
+    private string text = "Speichern";
+    private bool disabled, loading, wide, leading, trailing;
+    private int clicks;
+}

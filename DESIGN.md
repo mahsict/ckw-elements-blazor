@@ -154,7 +154,7 @@ communicates trust, sustainability, and clarity. Green is the brand color — it
 energy from nature. The UI is clean and functional, built for dashboards, portals, and
 customer-facing applications.
 
-The Blazor preview and React reference share design tokens, component CSS and SVG sources.
+The Blazor library includes design tokens, component CSS and generated SVG icons.
 Primitives define raw values. Components use semantic colors to express purpose.
 The front matter summarizes desktop defaults; `sm`, `md` and `lg` in this design format
 correspond to the CSS token suffixes `s`, `m` and `l`.
@@ -246,13 +246,13 @@ The spacing scale is linear with intentional gaps for visual rhythm:
 
 Shadow tokens provide consistent elevation:
 
-| Level | Value                          | Use                       |
-| ----- | ------------------------------ | ------------------------- |
-| XS    | `0 1px 2px rgba(0,0,0,0.04)`   | Static cards              |
-| S     | `0 2px 20px rgba(0,0,0,0.06)`  | Linked cards at rest      |
-| M     | `0 4px 24px rgba(0,0,0,0.08)`  | Linked cards on hover     |
-| L     | `0 8px 32px rgba(0,0,0,0.1)`   | Modals, popovers          |
-| XL    | `0 16px 48px rgba(0,0,0,0.14)` | Full-screen overlays      |
+| Level | Value                          | Use                   |
+| ----- | ------------------------------ | --------------------- |
+| XS    | `0 1px 2px rgba(0,0,0,0.04)`   | Static cards          |
+| S     | `0 2px 20px rgba(0,0,0,0.06)`  | Linked cards at rest  |
+| M     | `0 4px 24px rgba(0,0,0,0.08)`  | Linked cards on hover |
+| L     | `0 8px 32px rgba(0,0,0,0.1)`   | Modals, popovers      |
+| XL    | `0 16px 48px rgba(0,0,0,0.14)` | Full-screen overlays  |
 
 A brand gradient (`linear-gradient(210deg, #9ab20f 0%, #4e7818 100%)`) is used
 sparingly for decorative hero sections.
@@ -283,9 +283,7 @@ Both implementations generate icons from the same SVGs and inherit `currentColor
   have no suffix (`arrow-left-circle`, `arrow-left-circle-filled`). Component name: `Icon` plus PascalCase.
 - **Blazor:** `@using Ckw.Elements.Blazor.Icons`, then `<IconSearch />` for decoration
   or `<IconSearch Title="Search" />` for a meaningful icon. `Size` defaults to 24.
-- **React:** `import { IconSearch } from '@ckwag/elements-icons';` then `<IconSearch aria-hidden="true" />`, or
-  `<IconSearch title="Search" />` for a labelled icon. `size` defaults to 24. Prefer named imports over
-  `<Icon name="…" />`, which references every icon.
+- **Dynamic names:** use `<Icon Name="search" />` with a name from `IconCatalog.Components`.
 - **Deprecated names:** renamed icons stay available as deprecated aliases until the next major version
   (`IconPlus` is now `IconAdd`, `IconCheckBox` is now `IconCheckBoxFilled`). Use the new names in new code.
 - **Source of truth:** `packages/icons/svg`. Never edit generated icon code by hand. See
@@ -325,7 +323,7 @@ including the border. Static cards use `--shadow-xs`; linked cards use
 ### Do
 
 - Use semantic tokens exclusively in components (`--interactive-primary`, not `--color-green-600`).
-- Use the `ckw-text-*` CSS utility classes for typography in React apps.
+- Use the `ckw-text-*` CSS utility classes for typography in Blazor apps.
 - Keep interactive green for actionable elements only (buttons, links, focus).
 - Use status colors only for their designated meaning (error, success, warning, info).
 - Provide Gotham font files with `font-display: swap` for UI text.

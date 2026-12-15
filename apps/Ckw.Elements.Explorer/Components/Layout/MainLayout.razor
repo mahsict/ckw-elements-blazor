@@ -2,18 +2,31 @@
 
 <div class="explorer" data-interactive="@(RendererInfo.IsInteractive ? "true" : "false")">
     <header class="explorer-header">
-        <a href="/">CKW Elements / Blazor</a>
+        <a href="./" class="brand"><img src="ckw-logo.svg" alt="CKW" /> Elements / Blazor</a>
         <nav aria-label="Dokumentation">
-            <a href="/">Komponenten</a>
+            <NavLink href="./" Match="NavLinkMatch.All">Komponenten</NavLink>
             <a href="icons">Icons</a>
             <a href="foundations">Design Tokens</a>
             <a href="usage">Verwendung</a>
+            <a href="usage#releases">Releases</a>
         </nav>
     </header>
     <main>
-        @Body
+        <ErrorBoundary @ref="boundary">
+            <ChildContent>@Body</ChildContent>
+            <ErrorContent>
+                <p role="alert">
+                    Die Beispiele konnten nicht geladen werden. Bitte lade die Seite neu.
+                </p>
+            </ErrorContent>
+        </ErrorBoundary>
     </main>
 </div>
+
+@code {
+    private ErrorBoundary? boundary;
+    protected override void OnParametersSet() => boundary?.Recover();
+}
 
 <div id="blazor-error-ui" data-nosnippet>
     Ein Fehler ist aufgetreten.

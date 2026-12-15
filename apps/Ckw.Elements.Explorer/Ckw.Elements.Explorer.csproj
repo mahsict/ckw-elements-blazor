@@ -10,5 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Ckw.Elements.Blazor/Ckw.Elements.Blazor.csproj" />
     <Content Include="../../packages/tokens/tokens.json" Link="Data/tokens.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Components/Examples/*.razor" LogicalName="Examples.%(Filename).razor" />
+    <Content Include="../../DESIGN.md;../../llms.txt;../../llms-full.txt;../../skills/*.md" Link="Data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

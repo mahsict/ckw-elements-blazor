@@ -1,10 +1,7 @@
 {
   "codeConnect": {
-    "include": [
-      "packages/components/src/**/*.figma.ts",
-      "packages/icons/code-connect/*.figma.batch.json"
-    ],
-    "label": "React",
-    "language": "jsx"
+    "include": ["figma/*.figma.ts", "packages/icons/code-connect/*.figma.batch.json"],
+    "label": "Blazor",
+    "language": "html"
   }
 }

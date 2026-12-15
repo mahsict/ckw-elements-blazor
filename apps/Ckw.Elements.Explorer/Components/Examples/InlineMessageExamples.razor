@@ -1,0 +1,51 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Nachricht <input @bind="text" @bind:event="oninput" /></label>
+        <label>Status <select @bind="status">@foreach (var v in statuses) { <option>@v</option> }</select></label>
+        <label>Ansicht <select @bind="breakpoint">@foreach (var b in breakpoints) { <option>@b</option> }</select></label>
+        <label><input type="checkbox" @bind="title" /> Titel</label>
+        <label><input type="checkbox" @bind="icon" /> Icon</label>
+        <label><input type="checkbox" @bind="actions" /> Aktionen</label>
+    </div>
+    <InlineMessage Status="status" Breakpoint="breakpoint" ShowIcon="icon" Title="@(title ? heading : null)" Actions="@(actions ? links : null)">@text</InlineMessage>
+</section>
+<section id="basic"><h2>Standard</h2><InlineMessage Title="heading">Die Abrechnung liegt bereit.</InlineMessage></section>
+<section id="statuses"><h2>Status</h2>
+    @foreach (var v in statuses) { <InlineMessage Status="v">@v</InlineMessage> }
+</section>
+<section id="title"><h2>Titel</h2>
+    <InlineMessage Title="heading">Mit Titel</InlineMessage><InlineMessage>Ohne Titel</InlineMessage>
+</section>
+<section id="icon"><h2>Icons</h2>
+    <InlineMessage ShowIcon="false">Ohne Icon</InlineMessage>
+    <InlineMessage><Icon><IconCalendar /></Icon><ChildContent>Termin bestätigen</ChildContent></InlineMessage>
+</section>
+<section id="actions"><h2>Aktionen</h2><InlineMessage Actions="links">Mehr zur Installation</InlineMessage></section>
+<section id="breakpoints"><h2>Umbruch</h2>
+    @foreach (var b in breakpoints) { <InlineMessage Breakpoint="b" Title="heading">@b</InlineMessage> }
+</section>
+<section id="all-variants"><h2>Alle Kombinationen</h2>
+    @foreach (var v in statuses)
+    {
+        @foreach (var b in breakpoints)
+        {
+            @foreach (var withIcon in new[] { true, false })
+            {
+                <InlineMessage Status="v" Breakpoint="b" ShowIcon="withIcon">@v / @b</InlineMessage>
+                <InlineMessage Status="v" Breakpoint="b" ShowIcon="withIcon" Title="heading">@v / @b</InlineMessage>
+            }
+        }
+    }
+</section>
+
+@code {
+    private static readonly InlineMessageStatus[] statuses = Enum.GetValues<InlineMessageStatus>();
+    private static readonly InlineMessageBreakpoint[] breakpoints = Enum.GetValues<InlineMessageBreakpoint>();
+    private InlineMessageStatus status;
+    private InlineMessageBreakpoint breakpoint;
+    private bool title = true, icon = true, actions;
+    private string text = "Deine Rechnung liegt bereit.";
+    private RenderFragment heading => @<text>Hinweis</text>;
+    private RenderFragment links => @<TextLink Href="usage">Anleitung ansehen</TextLink>;
+}

@@ -1,0 +1,34 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Layout <select @bind="layout">@foreach (var l in Enum.GetValues<KeyValueListLayout>()) { <option>@l</option> }</select></label>
+        <label>Position <input @bind="label" @bind:event="oninput" /></label>
+        <label>Betrag <input @bind="amount" @bind:event="oninput" /></label>
+        <label><input type="checkbox" @bind="total" /> Total</label>
+    </div>
+    <KeyValueList Layout="layout">
+        <KeyValueItem><Label>@label</Label><ChildContent>@amount</ChildContent></KeyValueItem>
+        @if (total) { <KeyValueItem Total><Label>Total</Label><ChildContent>@amount</ChildContent></KeyValueItem> }
+    </KeyValueList>
+</section>
+<section id="inline"><h2>Nebeneinander</h2><KeyValueList>@items</KeyValueList></section>
+<section id="stacked"><h2>Untereinander</h2><KeyValueList Layout="KeyValueListLayout.Stacked">@items</KeyValueList></section>
+<section id="total"><h2>Summe</h2><KeyValueList>@items @sum</KeyValueList></section>
+<section id="all-variants"><h2>Alle Kombinationen</h2>
+    @foreach (var l in Enum.GetValues<KeyValueListLayout>())
+    {
+        <KeyValueList Layout="l">@items</KeyValueList>
+        <KeyValueList Layout="l">@items @sum</KeyValueList>
+    }
+</section>
+
+@code {
+    private KeyValueListLayout layout;
+    private bool total = true;
+    private string label = "Strom", amount = "CHF 75.00";
+    private RenderFragment items => @<text>
+        <KeyValueItem><Label>Rechnung</Label><ChildContent>CHF 75.00</ChildContent></KeyValueItem>
+        <KeyValueItem><Label>Status</Label><ChildContent><Badge Status="BadgeStatus.Success">Bezahlt</Badge></ChildContent></KeyValueItem>
+    </text>;
+    private RenderFragment sum => @<KeyValueItem Total><Label>Total</Label><ChildContent>CHF 75.00</ChildContent></KeyValueItem>;
+}

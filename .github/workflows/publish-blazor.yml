@@ -49,7 +49,9 @@ jobs:
           dotnet test tests/Ckw.Elements.Blazor.BrowserTests -c Release --no-build
 
       - name: Pack the tested binaries
-        run: dotnet pack src/Ckw.Elements.Blazor -c Release --no-build -o artifacts/packages
+        run: |
+          dotnet pack src/Ckw.Elements.Blazor -c Release --no-build -o artifacts/packages
+          bash scripts/check-blazor-package.sh
 
       - uses: actions/upload-artifact@v6
         with:

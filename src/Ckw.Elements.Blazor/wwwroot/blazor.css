@@ -1,3 +1,10 @@
+.ckw-input-field--disabled .ckw-input-field__optional,
+.ckw-input-field--disabled .ckw-input-field__affix,
+.ckw-input-field--disabled .ckw-input-field__description,
+.ckw-choice-group.ckw-input-field--disabled .ckw-input-field__label {
+  color: var(--text-secondary);
+}
+
 .ckw-blazor-native-field {
   position: absolute;
   width: 1px;

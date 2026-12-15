@@ -1,10 +1,11 @@
-# Blazor migration (in progress)
+# Migrating from CKW Elements for React to Blazor
 
-The new implementation lives in `src/Ckw.Elements.Blazor`. It targets .NET 10
-and .NET 11 with Interactive Server. The existing React packages and Storybook
-remain the comparison reference; this is **not yet a completed replacement**.
-The preview package is for evaluation, not an assertion of visual or behavioral
-parity. See [RELEASE.md](./RELEASE.md#blazor-preview-package) for tag-based publishing.
+Replace the `@ckwag/elements`, `@ckwag/elements-icons` and `@ckwag/elements-tokens`
+imports with one `Ckw.Elements.Blazor` NuGet reference. Remove their CSS imports
+and use the library's static assets. The host must be a Blazor Web App; JSX,
+React refs and Radix providers are not part of the Razor API. Use the local
+Explorer instead of Storybook. See [RELEASE.md](./RELEASE.md#blazor-preview-package)
+for preview distribution.
 
 ## Build and local explorer
 
@@ -24,7 +25,7 @@ a browser module; Select requires the browser Popover API.
 Only regenerate assets when needed. With Node >= 22 and pnpm >= 10, run
 `pnpm install --frozen-lockfile` and `pnpm --filter @ckwag/elements-tokens run build`
 to rebuild from `tokens.json`, or `pnpm tokens:sync` for a new Tokens Studio
-export. After SVG or alias changes run `node scripts/generate-blazor-icons.mjs`.
+export. After SVG or alias changes run `pnpm icons:generate`.
 Rebuild the solution after changing assets.
 
 ## Tests
@@ -65,8 +66,8 @@ node scripts/generate-blazor-icons.mjs --check
 
 ## Consumer setup
 
-`Ckw.Elements.Blazor` version `0.1.0-preview.2` was published to GitHub
-Packages (`https://nuget.pkg.github.com/mahsict/index.json`).
+Install `Ckw.Elements.Blazor` from GitHub Packages
+(`https://nuget.pkg.github.com/mahsict/index.json`).
 The feed requires authentication even for public packages: use a
 personal access token (classic) with `read:packages`. Reference it from
 `nuget.config` through environment variables instead of storing the token:
@@ -88,14 +89,14 @@ personal access token (classic) with `read:packages`. Reference it from
 Set both variables and run in the consuming app directory:
 
 ```sh
-dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2
+dotnet add package Ckw.Elements.Blazor --prerelease
 ```
 
 To build a package locally after the source assets and project have been built:
 
 ```sh
 dotnet pack src/Ckw.Elements.Blazor -c Release -o artifacts/packages
-dotnet add path/to/Consumer.csproj package Ckw.Elements.Blazor --version 0.1.0-preview.2 --source ./artifacts/packages
+dotnet add path/to/Consumer.csproj package Ckw.Elements.Blazor --version 0.1.0-preview.3 --source ./artifacts/packages
 ```
 
 Import `Ckw.Elements.Blazor` and `Ckw.Elements.Blazor.Icons` in `_Imports.razor`.
@@ -178,21 +179,16 @@ Custom templates own their native element reference and focus behavior. Use
 `tokens.layered.css` and `styles.layered.css` instead of the normal stylesheets
 when your application uses cascade layers; do not load both sets.
 
-## Outstanding cutover gates
+## Components and examples
 
-- Rebuild the tokens and run `pnpm test` against the React reference when
-  comparing behavior. Passing the two suites separately does not prove parity.
-- The complete Storybook page/playground migration, visual regression baseline,
-  and circuit-lifecycle coverage must pass before removing the old stack. Browser
-  tests with axe cover the explorer pages and the Select, SegmentedControl,
-  PasswordInput, Button and EditForm interactions; they are not yet the full
-  per-story matrix of the React suite. Basic isolated package consumers have
-  been exercised on both actual runtimes; that is not a complete parity review.
-- The complete original variant/example matrix and remaining API edge cases
-  still require parity review.
-- The original npm/Figma/Pages workflows have not been cut over; CI runs the
-  Blazor job next to the React checks. Keep the reference and limit publication
-  to previews until the comparison is complete.
+Open `/components/{ComponentName}` for the playground, examples, copyable source
+and parameter table. `Card` includes its header, title, description, content and
+footer; `Checkbox` includes `CheckboxGroup`; `KeyValueList` includes `KeyValueItem`.
+The former `SegmentedControl` aliases `activeValue` and `onChange` are replaced
+by `Value` and `ValueChanged`. Use `Segment`, `RadioGroupOption` and `SelectOption`
+for choices. Use `IconCatalog.Metadata` instead of the JavaScript icon index.
+Deprecated icon names still resolve, but new code should use the canonical names.
 
-There is currently no Syncfusion dependency. No new Figma design, nuget.org
-publication or explorer deployment has been performed.
+The test matrix in `ExplorerTests.cs` covers each original example route fragment.
+The mobile and desktop geometry fixtures use measurements from the previous
+implementation. Review UI changes at both widths before changing expectations.

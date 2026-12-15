@@ -1,13 +1,9 @@
 ---
 name: build-component
-description: Builds a new component for the CKW Elements design system, first in the CKW Elements Figma file, then as React code in packages/components, benchmarked against shadcn/ui and built best practice with CKW tokens only. Use when Janosch asks to build or add a component, e.g. "lass uns den Badge bauen", "neue Komponente Select", "bau mir eine Checkbox ins Design System", "add a Modal component".
+description: Build a CKW Elements component in Figma and as native Razor with CKW tokens, accessible interactions and Explorer examples.
 ---
 
-# Build a CKW Elements React reference component
-
-This workflow covers Figma and the React reference. For a native Blazor port, follow
-`MIGRATION.md` and `AGENTS.md` instead. Porting existing components does not require
-creating new Figma components or adding React dependencies to a Blazor app.
+# Build a CKW Elements Blazor component
 
 Goal: the component is built **best practice** (not copied 1:1 from how MyCKW happens to draw it), uses **only CKW
 tokens**, looks modern, and has been **compared with shadcn/ui** before it is built. Keep it lean: two stops where
@@ -18,7 +14,7 @@ Reference section for structure and doc style: **Inline Message** (page `695:341
 
 ## 0. Consistency first
 
-Before proposing anything, read the existing components in `packages/components/src/` and their Figma sections, and
+Before proposing anything, read the existing components in `src/Ckw.Elements.Blazor/Components/` and their Figma sections, and
 the decisions log in memory (`project-component-decisions`). Reuse their naming, sizes, radii, focus ring, state
 colours and doc structure. The design system must feel like one system; if a new component needs to break a shared
 convention, say so and ask.
@@ -29,8 +25,8 @@ convention, say so and ask.
 - Compare with shadcn/ui (and its Radix primitive / the WAI-ARIA pattern for interactive components): anatomy,
   variants, sizes, states, keyboard and ARIA behaviour.
 - Post a short comparison in chat: what MyCKW needs, what shadcn does, what we take over, what we do differently and
-  why. Propose the API: prop names match the Figma property names (`Status` → `status`, `Show Icon` →
-  `showIcon`), prop values are lowercase in code and Title Case in Figma (`status="error"` ↔ `Status=Error`).
+  why. Map Figma names to PascalCase parameters and typed enums (`Show Icon` → `ShowIcon`,
+  `Status=Error` → `Status="BadgeStatus.Error"`).
 - Where a real choice exists (look, variant set), build 2–3 options **directly in Figma** on the
   `🧪 Explorations` page of the CKW Elements file, labelled A/B/C, tokens only. Ask Janosch which one to take.
 
@@ -45,23 +41,11 @@ convention, say so and ask.
 
 ## 3. Code
 
-- `packages/components/src/<Name>/`: `<Name>.tsx`, `<Name>.css`, `index.ts`, `<Name>.stories.tsx`,
-  `<Name>.playground.stories.tsx`, `Overview.mdx`; the docs page follows the structure in Getting Started → Storybook
-  Standards (Docs → Playground → examples; the docs Playground is `Canvas`/`Controls` of the `Playground` story); export it from `src/index.ts`, add the node to
-  `src/storybook/figmaLinks.ts`.
-- Follow `AGENTS.md` (semantic tokens only, `import React`, interfaces for props, JSDoc).
-- Code Connect: add `<Name>.figma.ts` (template file) next to the component. Header `// url=` points at the
-  component set node, `// source=` and `// component=` at the code. Map every Figma property to the matching prop,
-  leave defaults out of the snippet, and copy the pattern of `Badge.figma.ts`. Check with `pnpm figma:parse`;
-  publishing (`pnpm figma:publish`) reads Janosch's token from the macOS Keychain (stored once with
-  `pnpm figma:token`); it runs in his terminal, not in Claude's shell, so ask him to run it.
-- Accessibility as in the benchmark: native element where possible, full keyboard support, visible focus ring.
-  For complex overlays (Select, Dialog, Popover, Tooltip) ask once whether to use a Radix primitive before writing
-  focus management by hand.
-
-## 4. Check
-
-- Screenshot Storybook next to Figma, test keyboard and focus, run `pnpm format` and the package build.
-- Report briefly: what was built, where it deviates from MyCKW and why. Do not commit unless asked.
-- Record the decisions (chosen option, variants, deviations and why, any new shared convention) in the memory
-  decisions log and mark the component as built in the roadmap memory.
+- Follow `AGENTS.md` and the native components. Use `CkwComponent` or `FieldControl<TValue>`,
+  Razor fragments, `EventCallback`, unmatched attributes and semantic tokens.
+- Add the stylesheet in `wwwroot/css` and import it in `styles.css`. Add an example to
+  `apps/Ckw.Elements.Explorer/Components/Examples` and register it in `ExampleCatalog.cs`.
+- Place the generic Code Connect template in `figma/` with `// url=`, `// source=` and
+  `// component=` pointing to Figma and Razor. Run `pnpm figma:parse` locally; do not publish.
+- Verify the design in the Explorer, keyboard navigation, focus, forced colors, reduced
+  motion, bUnit and Playwright/axe on both target frameworks. Update the public docs.

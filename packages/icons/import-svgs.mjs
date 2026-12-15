@@ -1,7 +1,7 @@
 /**
  * Writes icon SVG sources from the compact Figma export format and keeps `svg/manifest.json` in sync.
  *
- * The SVG files in `svg/` are the source of truth for the icon package. `generate-icons.mjs` turns them into React
+ * The SVG files in `svg/` are the source of truth. `generate-blazor-icons.mjs` turns them into Razor
  * components. This script is the only writer of those files, so their format stays identical.
  *
  * Usage (input on stdin, tab separated, produced by `.claude/skills/add-icons-to-figma/scripts/export-svgs.js`):

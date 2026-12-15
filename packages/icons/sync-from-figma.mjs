@@ -17,7 +17,7 @@
  * Exit codes: 0 = ok (with or without changes), 1 = error.
  */
 
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -441,12 +441,8 @@ function applyPlan(plan, figma) {
 
   writeManifest([...entries.values()]);
 
-  const generate = spawnSync(process.execPath, [join(packageDir, 'generate-icons.mjs')], {
-    stdio: 'inherit',
-  });
-
-  if (generate.status !== 0) {
-    throw new Error('generate-icons.mjs failed, see above');
+  for (const script of ['generate-blazor-icons.mjs', 'generate-icon-code-connect.mjs']) {
+    execFileSync(process.execPath, [join(repoDir, 'scripts', script)], { stdio: 'inherit' });
   }
 
   writeChangeset(plan);
@@ -478,6 +474,6 @@ function writeChangeset(plan) {
 
   writeFileSync(
     changesetPath,
-    `---\n'@ckwag/elements-icons': ${bump}\n---\n\n${sentences.join('\n\n')}\n`,
+    `---\n'Ckw.Elements.Blazor': ${bump}\n---\n\n${sentences.join('\n\n')}\n`,
   );
 }

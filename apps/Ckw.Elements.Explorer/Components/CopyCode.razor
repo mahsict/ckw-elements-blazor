@@ -1,0 +1,22 @@
+@inject IJSRuntime JS
+<button type="button" class="copy-code" aria-label="@($"Kopieren: {Label}")" @onclick="Copy">Kopieren</button>
+<span role="status">@result</span>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    private string? result;
+
+    private async Task Copy()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", Code);
+            result = "Kopiert.";
+        }
+        catch (JSException)
+        {
+            result = "Zwischenablage nicht verfügbar. Bitte den Code von Hand kopieren.";
+        }
+    }
+}

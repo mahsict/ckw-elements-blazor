@@ -17,7 +17,7 @@ den Token `interactive-primary` — und der Token weiss, welche Farbe gemeint is
 Es gibt Tokens für Farben (Primitiv und Semantisch), Abstände, Rahmen,
 Schrift-Einstellungen (Desktop + Mobile), Schatten, einen Verlauf und die
 Schriftart. Die genaue Anzahl ändert sich mit jedem Figma-Export; die aktuelle
-Liste findest du im Blazor-Explorer unter `/foundations` und in der React-Referenz in Storybook.
+Liste findest du im Blazor-Explorer unter `/foundations`.
 
 ---
 
@@ -53,8 +53,8 @@ Liste findest du im Blazor-Explorer unter `/foundations` und in der React-Refere
     ┌────┴────────────────┐
     ▼                     ▼
   ┌──────────┐     ┌───────────┐
-  │ Blazor    │     │  React     │
-  │ Explorer  │     │  Storybook │
+  │ Blazor   │     │ NuGet     │
+  │ Explorer │     │ Bibliothek│
   └──────────┘     └───────────┘
 ```
 
@@ -83,7 +83,7 @@ pnpm tokens:check
 
 Der erste Befehl erzeugt die standardisierte Datei `tokens.json` und die
 Ausgaben in `packages/tokens/dist/`. Der zweite prüft die verwendeten CSS-Variablen.
-Danach werden der Explorer und Storybook separat gestartet und verglichen.
+Danach werden die Änderungen im Explorer geprüft.
 
 ---
 
@@ -95,9 +95,7 @@ Die Seite `/foundations` zeigt die Werte aus `tokens.json`. Beim Erstellen der
 Blazor-Bibliothek werden `tokens.css` und die gemeinsamen Komponentenstile
 übernommen. Deshalb nach einer Änderung den Explorer neu bauen und starten.
 
-### Storybook (React-Referenz)
-
-Storybook ist unsere **Nachschlage-Seite** für das Design System. Es zeigt alle Tokens
+Der Explorer ist unsere **Nachschlage-Seite** für das Design System. Er zeigt die Tokens
 visuell an — Farbpaletten, Schriftmuster, Abstandsskala, Schatten, Rahmen.
 
 Designer und Entwickler finden hier:
@@ -106,15 +104,13 @@ Designer und Entwickler finden hier:
 - Welche Farbe steckt dahinter?
 - Wie sieht eine Schriftgrösse auf Desktop vs. Mobile aus?
 
-Die veröffentlichte Storybook-Seite ändert sich erst mit einer neuen Bereitstellung.
-
 ### Produkte (z.B. MyCKW)
 
 Entwickler binden die `tokens.css` in ihr Projekt ein. Danach können sie Tokens
 als CSS-Variablen verwenden, z.B. `var(--interactive-primary)` für die Buttonfarbe.
 
-Bestehende Produkte erhalten Änderungen erst, wenn sie das aktualisierte NuGet-
-oder npm-Paket übernehmen und die Anwendung neu bereitgestellt wird.
+Bestehende Produkte erhalten Änderungen erst, wenn sie das aktualisierte NuGet-Paket
+übernehmen und die Anwendung neu bereitgestellt wird.
 
 ---
 
@@ -209,7 +205,7 @@ Komponenten könnten weiterhin `text-primary` verwenden. Nur der Wert dahinter w
 1. Dark Mode-Werte in Figma definieren (in den Figma Variables)
 2. Export via Tokens Studio (wie gewohnt)
 3. Die Verarbeitung und die CSS-Ausgabe um das zweite Farbschema erweitern
-4. Beide Modi im Explorer und in Storybook prüfen, auch auf ausreichenden Kontrast
+4. Beide Modi im Explorer prüfen, auch auf ausreichenden Kontrast
 
 ---
 
@@ -219,9 +215,7 @@ Icons laufen ähnlich, aber ohne Tokens Studio: Designer legen neue Icons in Fig
 Icon-Dropzone. Wer im Team den Claude-Skill `add-icons-to-figma` betreut (die Rolle "Icon-Verantwortliche"), lässt sie prüfen und
 einsortieren. Mit dem Schritt "Sync to code" landen die fertigen Icons (Status "Ready") als
 SVG-Dateien im Ordner `packages/icons/svg`. Daraus erzeugt `pnpm icons:generate` die
-React-Komponenten. Für Blazor erzeugt `node scripts/generate-blazor-icons.mjs`
-aus denselben Dateien Razor-Komponenten. Im Explorer findest du sie unter `/icons`.
-Die Blazor-Preview und das npm-Paket `@ckwag/elements-icons` werden getrennt veröffentlicht.
+Razor-Komponenten und Figma-Zuordnungen. Im Explorer findest du sie unter `/icons`.
 
 Wird ein Icon umbenannt oder zusammengelegt, funktioniert der alte Name weiter (Alias), bis
 die nächste Hauptversion erscheint. So geht bei Produkten nichts kaputt.
@@ -237,11 +231,11 @@ Die ausführliche Anleitung (Regeln für Icons, alle Werkzeuge, Dateiformate, Fe
 | ------------------------------------ | ------------------------------------------------------------------------ |
 | **Wo werden Tokens definiert?**      | In Figma (Variables)                                                     |
 | **Wie kommen sie in den Code?**      | Export übernehmen und `pnpm tokens:sync` ausführen                       |
-| **Wo kann ich sie nachschlagen?**    | Im Explorer und in Storybook unter Foundations                           |
+| **Wo kann ich sie nachschlagen?**    | Im Explorer unter `/foundations`                                         |
 | **Was wenn sich eine Farbe ändert?** | Neu exportieren, Ausgaben erstellen und in beiden Ansichten prüfen       |
 | **Warum zwei Ebenen?**               | Primitiv = Rohmaterial, Semantisch = Bedeutung. Flexibel und konsistent. |
 | **Ist Dark Mode möglich?**           | Noch nicht. Die Pipeline verarbeitet aktuell nur das helle Farbschema.   |
-| **Wie viele Tokens gibt es?**        | Ändert sich mit jedem Export; aktuelle Liste in Storybook (Foundations)  |
+| **Wie viele Tokens gibt es?**        | Ändert sich mit jedem Export; aktuelle Liste unter `/foundations`        |
 
 ---
 
@@ -251,5 +245,5 @@ Die ausführliche Anleitung (Regeln für Icons, alle Werkzeuge, Dateiformate, Fe
 1.  Figma öffnen → Tokens ändern/hinzufügen
 2.  Tokens Studio Plugin → Export als JSON
 3.  JSON-Datei in token-drop/ ablegen und der Entwicklung übergeben
-4.  Nach der Verarbeitung die Änderungen im Explorer und in Storybook vergleichen
+4.  Nach der Verarbeitung die Änderungen im Explorer mit Figma vergleichen
 ```

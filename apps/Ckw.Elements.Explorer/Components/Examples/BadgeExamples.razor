@@ -1,0 +1,43 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Text <input @bind="text" @bind:event="oninput" /></label>
+        <label>Status <select @bind="status">@foreach (var v in statuses) { <option>@v</option> }</select></label>
+        <label>Grösse <select @bind="size">@foreach (var s in sizes) { <option>@s</option> }</select></label>
+        <label><input type="checkbox" @bind="icon" /> Icon</label>
+    </div>
+    <Badge Status="status" Size="size" ShowIcon="icon" Icon="CustomIcon(status)">@text</Badge>
+</section>
+<section id="basic"><h2>Standard</h2><Badge Status="BadgeStatus.Success">Bezahlt</Badge></section>
+<section id="statuses"><h2>Status</h2>
+    @foreach (var v in statuses) { <Badge Status="v">@v</Badge> }
+</section>
+<section id="sizes"><h2>Grössen</h2>
+    @foreach (var s in sizes) { <Badge Size="s">@s</Badge> }
+</section>
+<section id="icon"><h2>Statussymbole und eigenes Icon</h2>
+    @foreach (var v in statuses) { <Badge ShowIcon Status="v" Icon="CustomIcon(v)">@v</Badge> }
+</section>
+<section id="all-variants"><h2>Alle Kombinationen</h2>
+    @foreach (var v in statuses)
+    {
+        <div class="example-row">
+            @foreach (var s in sizes)
+            {
+                <Badge Size="s" Status="v">@v</Badge>
+                <Badge Size="s" Status="v" ShowIcon Icon="CustomIcon(v)">@v</Badge>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private static readonly BadgeStatus[] statuses = Enum.GetValues<BadgeStatus>();
+    private static readonly BadgeSize[] sizes = Enum.GetValues<BadgeSize>();
+    private RenderFragment? CustomIcon(BadgeStatus value) =>
+        value is BadgeStatus.Brand or BadgeStatus.Neutral ? @<IconCalendar /> : null;
+    private BadgeStatus status = BadgeStatus.Success;
+    private BadgeSize size;
+    private bool icon = true;
+    private string text = "Bezahlt";
+}

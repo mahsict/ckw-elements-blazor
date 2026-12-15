@@ -4,7 +4,7 @@
 <p>Die Preview unterstützt Blazor Interactive Server unter .NET 10 und 11, nicht WebAssembly oder Auto. Deine Anwendung benötigt weder Node.js noch React.</p>
 <h2>Paket installieren</h2>
 <p>Richte den authentifizierten NuGet-Feed <code>https://nuget.pkg.github.com/mahsict/index.json</code> wie in <code>MIGRATION.md</code> beschrieben ein. Führe danach im Projektordner diesen Befehl aus:</p>
-<pre><code>dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2</code></pre>
+<pre><code>dotnet add package Ckw.Elements.Blazor --prerelease</code></pre>
 <p>Für ein lokal erstelltes Paket gib stattdessen mit <code>--source</code> den Pfad zum Ordner mit der <code>.nupkg</code>-Datei an.</p>
 <h2>Komponenten einbinden</h2>
 <p>Setze den Rendermodus in der Anwendung auf <code>InteractiveServer</code>. Lade in <code>App.razor</code> zuerst die Design-Tokens und danach die Komponentenstile:</p>
@@ -15,5 +15,15 @@
 &lt;InputField Label="Name" @@bind-Value="name" /&gt;
 @@code { private string? name; }</code></pre>
 <p>Die Icons findest du im Namespace <code>Ckw.Elements.Blazor.Icons</code>. Für Gotham benötigst du separat lizenzierte Schriftdateien.</p>
-<h2>Migrationsstatus</h2>
-<p>Der Explorer zeigt ausgewählte Beispiele. Bis alle Varianten, Interaktionen und visuellen Unterschiede geprüft sind, bleibt Storybook die React-Referenz.</p>
+<h2>Entwickeln und dokumentieren</h2>
+<p>Wähle eine <a href="./">Komponente</a>, probiere die Parameter im Playground aus und kopiere das Razor-Beispiel.
+    Benenne alle interaktiven Elemente, prüfe die Tastaturbedienung und verwende <a href="foundations">semantische Tokens</a>
+    statt eigener Farbwerte. Für Anwendungen mit CSS-Layern ersetze beide Stylesheets durch
+    <code>tokens.layered.css</code> und <code>styles.layered.css</code>.</p>
+<p><a href="DESIGN.md">Designregeln</a> · <a href="llms.txt">Hinweise für KI-Assistenten</a> ·
+    <a href="llms-full.txt">API-Leitfaden</a> · <a href="ckw-components.md">Komponenten verwenden</a> ·
+    <a href="ckw-prototyping.md">Prototypen erstellen</a></p>
+<h2 id="releases">Releases</h2>
+<p>Der Explorer zeigt den lokalen Quellstand, nicht zwingend die letzte über GitHub Packages verfügbare Preview.
+    Für neue Versionen prüft der Publish-Workflow die Versionsnummer, beide Frameworks und die Browsertests.
+    Die Versionshinweise und Schritte für Maintainer stehen in RELEASE.md.</p>

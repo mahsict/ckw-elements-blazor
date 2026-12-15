@@ -122,11 +122,8 @@ only needed for custom-drawn icons.
 Moves the finished icons from Figma into the repo as SVG sources. Only icons whose index row has status **Ready**
 are exported. Everything runs from the root of the `ckw-elements` checkout. The repo pipeline is
 described for humans in `packages/icons/CONTRIBUTING.md` (keep it in sync when you change this skill or the scripts)
-and in `ARCHITECTURE.md` ("D3. I added or changed icons in Figma").
-
-**Blazor fork:** the inherited workflow does not generate Razor icons. After SVG or alias changes,
-run `node scripts/generate-blazor-icons.mjs` from the repository root and verify with `--check`.
-The following automation describes the upstream React workflow when configured.
+and in `ARCHITECTURE.md`. After SVG or alias changes run `pnpm icons:generate`
+and `pnpm icons:check` to update and verify Razor and Code Connect.
 
 The GitHub Action "Icons sync" (`.github/workflows/icons-sync.yml`) runs every
 night, reads the _Ready_ rows through the Figma REST API (`packages/icons/sync-from-figma.mjs`) and opens or updates
@@ -155,10 +152,10 @@ script, so both paths produce identical files:
    consumers may use it. Then `node packages/icons/import-svgs.mjs --prune < list.tsv` removes SVGs that are no longer
    in the Ready list. Ask the maintainer before removing an icon without an alias.
 5. **Generate and verify.**
-   - `pnpm icons:generate`, then `pnpm icons:check`, `pnpm format:check`, `pnpm typecheck`.
+   - `pnpm icons:generate`, then `pnpm icons:check`, `pnpm format:check`, `dotnet build Ckw.Elements.Blazor.slnx -c Release`.
    - Compare the hash lists again: `--hashes` of the repo must equal the Figma list for every name. A mismatch means a
      transcription error, redo that batch.
-6. **Changeset.** Add `.changeset/<short-name>.md` for `@ckwag/elements-icons`: `minor` for new icons or aliases,
+6. **Changeset.** Add `.changeset/<short-name>.md` for `Ckw.Elements.Blazor`: `minor` for new icons or aliases,
    list the names, mention renames and the alias that keeps the old name working.
 7. **Report in the maintainer's language** and do NOT commit or push unless the maintainer asks. Show `git status` and the list of new,
    changed and aliased icons.

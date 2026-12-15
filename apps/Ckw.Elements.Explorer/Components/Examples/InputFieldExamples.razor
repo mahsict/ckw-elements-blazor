@@ -1,0 +1,50 @@
+<section id="playground">
+    <h2>Playground</h2>
+    <div class="controls">
+        <label>Beschriftung <input @bind="label" @bind:event="oninput" /></label>
+        <label>Platzhalter <input @bind="hint" /></label>
+        <label>Präfix <input @bind="prefix" /></label>
+        <label>Suffix <input @bind="suffix" /></label>
+        <label><input type="checkbox" @bind="optional" /> Optional</label>
+        <label><input type="checkbox" @bind="disabled" /> Deaktiviert</label>
+        <label><input type="checkbox" @bind="invalid" /> Fehler</label>
+        <label><input type="checkbox" @bind="info" /> Info</label>
+    </div>
+    <InputField Label="@label" Placeholder="@hint" Prefix="@(prefix == "" ? null : prefix)" Suffix="@(suffix == "" ? null : suffix)"
+                Disabled="disabled" Optional="optional" ErrorText="@(invalid ? error : null)" ShowInfo="info"
+                OnInfoClick="@(() => showHelp = !showHelp)" @bind-Value="value" />
+    @if (info && showHelp) { <p>Verwende den Namen auf deiner Rechnung.</p> }
+    <p role="status">Eingabe: @value</p>
+</section>
+<section id="basic"><h2>Standard</h2><InputField Label="Name" Placeholder="Vorname und Nachname" /></section>
+<section id="empty"><h2>Leer</h2>@States(null)</section>
+<section id="filled"><h2>Ausgefüllt</h2>@States("Muster")</section>
+<section id="specials"><h2>Zusätze</h2>
+    <InputField Label="Betrag" Prefix="CHF" DefaultValue="120.00" />
+    <InputField Label="Anlagenleistung" Suffix="kWp" DefaultValue="10.5" />
+    <InputField Label="Suche" Type="search" Optional><Icon><IconSearch /></Icon><Description>Nach Ort oder Nummer suchen.</Description></InputField>
+</section>
+<section id="controlled"><h2>Gebundener Wert</h2>
+    <InputField Label="Ort" @bind-Value="city" /><p role="status">@city</p>
+    <Button OnClick="@(() => city = null)">Leeren</Button>
+</section>
+<section id="all-variants"><h2>Alle Kombinationen</h2>
+    @foreach (var initial in new[] { null, "Muster" })
+    {
+        @foreach (var extra in new[] { false, true }) { @States(initial, extra) }
+    }
+</section>
+
+@code {
+    private string label = "Name", hint = "Vorname", prefix = "", suffix = "";
+    private string? value, city = "Luzern";
+    private bool optional, disabled, invalid, info = true, showHelp;
+    private const string error = "Eingabe prüfen.";
+    private RenderFragment States(string? initial, bool extra = false) => @<div class="example-stack">
+        @foreach (var state in new[] { "default", "hover", "active", "focus-visible", "error", "disabled" })
+        {
+            <InputField Label="@state" Placeholder="Beispiel" DefaultValue="@initial" Optional="extra" Suffix="@(extra ? "kWh" : null)"
+                        Class="@($"ckw-input-field--state-{state}")" Disabled="@(state == "disabled")" ErrorText="@(state == "error" ? error : null)" />
+        }
+    </div>;
+}

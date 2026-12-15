@@ -20,6 +20,11 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+foreach (var document in new[] { "DESIGN.md", "llms.txt", "llms-full.txt", "ckw-components.md", "ckw-prototyping.md" })
+{
+  app.MapGet($"/{document}", () =>
+    Results.File(Path.Combine(AppContext.BaseDirectory, "Data", document), "text/plain; charset=utf-8"));
+}
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

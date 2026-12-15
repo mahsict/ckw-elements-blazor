@@ -1,10 +1,11 @@
 node_modules
-.npm-pack-cache
 pnpm-lock.yaml
 packages/tokens/dist
-packages/components/dist
 packages/tokens/tokens-raw.json
-apps/storybook/storybook-static
+artifacts
+**/bin/
+**/obj/
+src/Ckw.Elements.Blazor/wwwroot/tokens.css
 *.woff2
 *.otf
 .claude/skills/*/scripts
