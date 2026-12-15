@@ -14,7 +14,7 @@ CKW Elements is CKW's React design system. Use it through package imports, not c
 - Icon package: packages/icons (`@ckwag/elements-icons`)
 - Icon guide (standard, Figma to repo pipeline, deprecation policy): packages/icons/CONTRIBUTING.md
 - Component package: packages/components (`@ckwag/elements`)
-- Blazor port in progress (.NET 10/11, Interactive Server, not published): src/Ckw.Elements.Blazor (`Ckw.Elements.Blazor`), see MIGRATION.md
+- Blazor port in progress (.NET 10/11, Interactive Server): src/Ckw.Elements.Blazor (`Ckw.Elements.Blazor`), see MIGRATION.md for local and GitHub Packages preview installation
 - Storybook app: apps/storybook
 - Deployed-agent entrypoint: apps/storybook/public/llms.txt
 - Full deployed-agent guide: apps/storybook/public/llms-full.txt

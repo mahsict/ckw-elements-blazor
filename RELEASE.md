@@ -1,13 +1,14 @@
 # Release Process
 
-Releases are tag-driven. Publishing a GitHub Release `vX.Y.Z` sets the version
+For the separate NuGet workflow, see [Blazor Preview Package](#blazor-preview-package).
+Publishing a GitHub Release `vX.Y.Z` sets the version
 of all three public packages and publishes them to npm. Release notes are
 hand-written Markdown files in `.changeset/`; the Changesets CLI is not
 installed.
 
 ## Public Packages
 
-Only these packages are published:
+Only these packages are published to npm:
 
 - `@ckwag/elements-tokens`
 - `@ckwag/elements-icons`
@@ -69,6 +70,28 @@ when a GitHub Release is published:
    committed), checks formatting and types, builds the packages, runs the
    component and story tests (`pnpm test`), validates the release and publishes
    them to npm under `latest`.
+
+## Blazor Preview Package
+
+`Ckw.Elements.Blazor` targets GitHub Packages, not nuget.org. Enable Actions in
+the fork before pushing a tag. Do **not** publish a GitHub Release for this tag:
+that event belongs to the npm workflow.
+
+Set a new `X.Y.Z-preview.N` version in `src/Ckw.Elements.Blazor/Ckw.Elements.Blazor.csproj`,
+commit and push the tested source, then tag that commit:
+
+```bash
+version=$(dotnet msbuild src/Ckw.Elements.Blazor/Ckw.Elements.Blazor.csproj -getProperty:Version)
+git tag "blazor-v$version"
+git push origin "refs/tags/blazor-v$version:refs/tags/blazor-v$version"
+```
+
+`.github/workflows/publish-blazor.yml` checks the tag against the project,
+checks assets, builds and tests on both runtimes, and packs the tested binaries.
+Only the publish job gets `packages: write`. It uses the automatic `GITHUB_TOKEN`
+to push the exact artifact to `https://nuget.pkg.github.com/mahsict/index.json`.
+Confirm the publish job succeeded before installing from the feed. Never move a
+published tag or overwrite a version. For local installation see `MIGRATION.md`.
 
 ## Trusted Publishing
 

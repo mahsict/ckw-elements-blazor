@@ -3,7 +3,8 @@
 The new implementation lives in `src/Ckw.Elements.Blazor`. It targets .NET 10
 and .NET 11 with Interactive Server. The existing React packages and Storybook
 remain the comparison reference; this is **not yet a completed replacement**.
-Do not publish this initial port or treat its visual/behavioral parity as approved.
+The preview package is for evaluation, not an assertion of visual or behavioral
+parity. See [RELEASE.md](./RELEASE.md#blazor-preview-package) for tag-based publishing.
 
 ## Build and local explorer
 
@@ -58,11 +59,35 @@ node scripts/generate-blazor-icons.mjs --check
 
 ## Consumer setup
 
-The intended local package ID is `Ckw.Elements.Blazor`. No feed publication is
-configured for it. Package after the source assets and project have been built:
+The package ID is `Ckw.Elements.Blazor`. After a successful preview workflow,
+install from GitHub Packages (`https://nuget.pkg.github.com/mahsict/index.json`).
+The feed requires authentication even for public packages: use a
+personal access token (classic) with `read:packages`. Reference it from
+`nuget.config` through environment variables instead of storing the token:
+
+```xml
+<configuration>
+  <packageSources>
+    <add key="ckw-github" value="https://nuget.pkg.github.com/mahsict/index.json" />
+  </packageSources>
+  <packageSourceCredentials>
+    <ckw-github>
+      <add key="Username" value="%GITHUB_USER%" />
+      <add key="ClearTextPassword" value="%GITHUB_PACKAGES_TOKEN%" />
+    </ckw-github>
+  </packageSourceCredentials>
+</configuration>
+```
+
+```sh
+dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.1
+```
+
+To build a package locally after the source assets and project have been built:
 
 ```sh
 dotnet pack src/Ckw.Elements.Blazor -c Release -o artifacts/packages
+dotnet add path/to/Consumer.csproj package Ckw.Elements.Blazor --version 0.1.0-preview.1 --source ./artifacts/packages
 ```
 
 Import `Ckw.Elements.Blazor` and `Ckw.Elements.Blazor.Icons` in `_Imports.razor`.
@@ -76,21 +101,21 @@ under their own applicable licenses; the existing NOTICE remains authoritative.
 
 ## API translation
 
-| React | Blazor |
-| --- | --- |
-| `children` | `ChildContent` |
-| `className` | `Class` |
-| `variant="primary"` | `Variant="ButtonVariant.Primary"` |
-| `value` / `onValueChange` | `Value` / `ValueChanged`, usually `@bind-Value` |
-| `defaultValue` | `DefaultValue` when `Value` is omitted |
-| Checkbox `checked` | Nullable boolean `Value`; `null` means indeterminate |
-| Checkbox native submitted `value` | `SubmissionValue` |
-| `open` / `onOpenChange` | `Open` / `OpenChanged`, or `@bind-Open` |
-| `visible` / `onVisibilityChange` | `Visible` / `VisibleChanged`, or `@bind-Visible` |
-| `onClick` | `OnClick` |
-| React ref | Component reference and `FocusAsync()` / `Element` |
-| TextLink `asChild` | `LinkTemplate` with attributes and accessible content |
-| Rich labels/descriptions/icons | Named RenderFragment content |
+| React                                          | Blazor                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| `children`                                     | `ChildContent`                                                |
+| `className`                                    | `Class`                                                       |
+| `variant="primary"`                            | `Variant="ButtonVariant.Primary"`                             |
+| `value` / `onValueChange`                      | `Value` / `ValueChanged`, usually `@bind-Value`               |
+| `defaultValue`                                 | `DefaultValue` when `Value` is omitted                        |
+| Checkbox `checked`                             | Nullable boolean `Value`; `null` means indeterminate          |
+| Checkbox native submitted `value`              | `SubmissionValue`                                             |
+| `open` / `onOpenChange`                        | `Open` / `OpenChanged`, or `@bind-Open`                       |
+| `visible` / `onVisibilityChange`               | `Visible` / `VisibleChanged`, or `@bind-Visible`              |
+| `onClick`                                      | `OnClick`                                                     |
+| React ref                                      | Component reference and `FocusAsync()` / `Element`            |
+| TextLink `asChild`                             | `LinkTemplate` with attributes and accessible content         |
+| Rich labels/descriptions/icons                 | Named RenderFragment content                                  |
 | Native `aria-*`, `data-*` and other attributes | Unmatched attributes, preserving the control/root destination |
 
 Explicit `Value`, `Open`, or `Visible` means the parent owns that state, including
@@ -134,10 +159,8 @@ when your application uses cascade layers; do not load both sets.
 
 ## Outstanding cutover gates
 
-- The React browser/visual baseline could not run in the current environment:
-  pnpm is missing and permission to install it was denied. Token CSS already
-  present locally is usable for development, but a clean token rebuild remains
-  required before the migration is accepted.
+- Rebuild the tokens and run `pnpm test` against the React reference when
+  comparing behavior. Passing the two suites separately does not prove parity.
 - The complete Storybook page/playground migration, visual regression baseline,
   and circuit-lifecycle coverage must pass before removing the old stack. Browser
   tests with axe cover the explorer pages and the Select, SegmentedControl,
@@ -146,11 +169,9 @@ when your application uses cascade layers; do not load both sets.
   been exercised on both actual runtimes; that is not a complete parity review.
 - The complete original variant/example matrix and remaining API edge cases
   still require parity review.
-- Generated template cleanup and removal of the legacy stack require deletion
-  permission; deletion of `ExampleJsInterop.cs` was denied in this session.
 - The original npm/Figma/Pages workflows have not been cut over; CI runs the
-  Blazor job next to the React checks. This working
-  tree must not be merged as a finished Blazor migration or released as-is.
+  Blazor job next to the React checks. Keep the reference and limit publication
+  to previews until the comparison is complete.
 
-There is currently no Syncfusion dependency. No new Figma design or external
-publication has been performed.
+There is currently no Syncfusion dependency. No new Figma design, nuget.org
+publication or explorer deployment has been performed.

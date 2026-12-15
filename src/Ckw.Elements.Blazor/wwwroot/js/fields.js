@@ -1,13 +1,17 @@
 export function connectField(element, reference) {
   const root = element.closest('.ckw-select') ?? element;
-  const form = root.querySelector('[data-ckw-validation]')?.form ?? element.form ?? element.closest('form');
+  const form =
+    root.querySelector('[data-ckw-validation]')?.form ?? element.form ?? element.closest('form');
   const interaction = element.matches('.ckw-select__trigger')
     ? connectSelect(element, reference)
-    : element.hasAttribute('data-ckw-segments') ? connectSegments(element) : null;
+    : element.hasAttribute('data-ckw-segments')
+      ? connectSegments(element)
+      : null;
   let disposed = false;
-  const reset = () => queueMicrotask(() => {
-    if (!disposed) reference.invokeMethodAsync('ResetFromBrowser').catch(report);
-  });
+  const reset = () =>
+    queueMicrotask(() => {
+      if (!disposed) reference.invokeMethodAsync('ResetFromBrowser').catch(report);
+    });
   form?.addEventListener('reset', reset);
   const invalid = (event) => {
     if (!event.target.matches('[data-ckw-validation]')) return;
@@ -61,7 +65,8 @@ function connectSelect(trigger, reference) {
   const choices = () => [...popup.querySelectorAll('[role=option]:not([data-disabled])')];
   const request = (value) => reference.invokeMethodAsync('RequestOpen', value).catch(report);
   const highlight = (option) => {
-    for (const candidate of choices()) candidate.toggleAttribute('data-highlighted', candidate === option);
+    for (const candidate of choices())
+      candidate.toggleAttribute('data-highlighted', candidate === option);
     option?.focus({ preventScroll: true });
     option?.scrollIntoView({ block: 'nearest' });
   };
@@ -69,11 +74,15 @@ function connectSelect(trigger, reference) {
     const now = performance.now();
     query = now - lastType > 700 ? key : query + key;
     lastType = now;
-    const needle = [...query].every(c => c === key) ? key : query;
+    const needle = [...query].every((c) => c === key) ? key : query;
     const items = choices();
     const start = Math.max(0, items.indexOf(document.activeElement) + 1);
     const ordered = [...items.slice(start), ...items.slice(0, start)];
-    highlight(ordered.find(o => o.textContent.trim().toLocaleLowerCase().startsWith(needle.toLocaleLowerCase())) ?? document.activeElement);
+    highlight(
+      ordered.find((o) =>
+        o.textContent.trim().toLocaleLowerCase().startsWith(needle.toLocaleLowerCase()),
+      ) ?? document.activeElement,
+    );
   };
   const keydown = (event) => {
     if (trigger.disabled) return;
@@ -101,10 +110,17 @@ function connectSelect(trigger, reference) {
       if (!items.length) return;
       const index = items.indexOf(document.activeElement);
       if (key === 'Enter' || key === ' ') {
-        if (index >= 0) reference.invokeMethodAsync('ChooseFromBrowser', items[index].dataset.value).catch(report);
+        if (index >= 0)
+          reference
+            .invokeMethodAsync('ChooseFromBrowser', items[index].dataset.value)
+            .catch(report);
       } else {
-        const next = key === 'Home' ? 0 : key === 'End' ? items.length - 1 :
-          (index + (key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+        const next =
+          key === 'Home'
+            ? 0
+            : key === 'End'
+              ? items.length - 1
+              : (index + (key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
         highlight(items[next]);
       }
     } else if (key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
@@ -130,7 +146,10 @@ function connectSelect(trigger, reference) {
     const below = window.innerHeight - rect.bottom - gap;
     const above = rect.top - gap;
     const useBelow = below >= Math.min(popup.scrollHeight, 320) || below >= above;
-    popup.style.setProperty('--ckw-select-available-height', `${Math.max(0, Math.min(320, useBelow ? below : above))}px`);
+    popup.style.setProperty(
+      '--ckw-select-available-height',
+      `${Math.max(0, Math.min(320, useBelow ? below : above))}px`,
+    );
     popup.style.left = `${Math.max(gap, Math.min(rect.left, window.innerWidth - popup.offsetWidth - gap))}px`;
     popup.style.top = `${useBelow ? rect.bottom + gap : Math.max(gap, rect.top - popup.offsetHeight - gap)}px`;
   };
@@ -154,7 +173,9 @@ function connectSelect(trigger, reference) {
         if (changed) {
           restore = true;
           const items = choices();
-          highlight(items.find(o => o.dataset.value === value) ?? (startAtEnd ? items.at(-1) : items[0]));
+          highlight(
+            items.find((o) => o.dataset.value === value) ?? (startAtEnd ? items.at(-1) : items[0]),
+          );
         }
       } else if (popup.matches(':popover-open')) {
         const wasInside = popup.contains(document.activeElement);
@@ -207,17 +228,27 @@ function connectSegments(root) {
     measure();
   };
   const mutation = new MutationObserver(observe);
-  mutation.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-checked'] });
+  mutation.observe(root, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['aria-checked'],
+  });
   const keydown = (event) => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key))
+      return;
     const items = buttons();
     const current = items.indexOf(document.activeElement);
     if (current < 0 || !items.length) return;
     event.preventDefault();
     let step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
     if (root.dir === 'rtl' && ['ArrowLeft', 'ArrowRight'].includes(event.key)) step *= -1;
-    const index = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 :
-      (current + step + items.length) % items.length;
+    const index =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : (current + step + items.length) % items.length;
     items[index].focus();
     items[index].click();
   };
@@ -225,7 +256,11 @@ function connectSegments(root) {
   observe();
   const controller = {
     sync(value) {
-      if (previous !== undefined && previous !== value && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (
+        previous !== undefined &&
+        previous !== value &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
         slideUntil = performance.now() + 250;
       }
       previous = value;

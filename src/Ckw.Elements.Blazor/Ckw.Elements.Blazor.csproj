@@ -5,14 +5,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PackageId>Ckw.Elements.Blazor</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.0-preview.1</Version>
     <Description>CKW Elements components for Blazor Interactive Server.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/mahsict/ckw-elements-blazor</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
-
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

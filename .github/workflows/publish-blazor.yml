@@ -1,0 +1,80 @@
+name: Publish Blazor preview
+
+on:
+  push:
+    tags: ['blazor-v*-preview.*']
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    if: github.repository == 'mahsict/ckw-elements-blazor'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+          global-json-file: global.json
+
+      - name: Verify preview tag matches the project version
+        run: |
+          version=$(dotnet msbuild src/Ckw.Elements.Blazor/Ckw.Elements.Blazor.csproj -getProperty:Version)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-preview\.[0-9]+$ || "$GITHUB_REF_NAME" != "blazor-v$version" ]]; then
+            echo "::error::Expected a Blazor preview tag matching project version $version"
+            exit 1
+          fi
+
+      - name: Check design assets
+        run: |
+          node scripts/generate-blazor-icons.mjs --check
+          node scripts/check-css-vars.mjs
+
+      - name: Build and test on .NET 10 and 11
+        env:
+          CKW_BROWSER_CHANNEL: chrome
+        run: |
+          dotnet build Ckw.Elements.Blazor.slnx -c Release
+          dotnet test tests/Ckw.Elements.Blazor.Tests -c Release --no-build
+          dotnet test tests/Ckw.Elements.Blazor.BrowserTests -c Release --no-build
+
+      - name: Pack the tested binaries
+        run: dotnet pack src/Ckw.Elements.Blazor -c Release --no-build -o artifacts/packages
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: blazor-preview
+          path: artifacts/packages/Ckw.Elements.Blazor.*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: blazor-preview
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish the matching package to GitHub Packages
+        env:
+          NUGET_API_KEY: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet nuget push "Ckw.Elements.Blazor.${GITHUB_REF_NAME#blazor-v}.nupkg" \
+            --source https://nuget.pkg.github.com/mahsict/index.json \
+            --api-key "$NUGET_API_KEY"

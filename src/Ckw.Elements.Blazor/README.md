@@ -26,4 +26,34 @@ For source builds, generate the existing token CSS first. Run
 `node scripts/generate-blazor-icons.mjs` when icon sources change, then
 `dotnet build Ckw.Elements.Blazor.slnx`.
 
-This package is not published automatically.
+## Installation
+
+For a local build, use the directory containing the `.nupkg` as the source:
+
+```sh
+dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.1 --source ./artifacts/packages
+```
+
+After the preview workflow succeeds, you can instead use GitHub Packages
+(`https://nuget.pkg.github.com/mahsict/index.json`).
+The feed requires authentication even for public packages: use a
+personal access token (classic) with `read:packages`. Reference it from
+`nuget.config` through environment variables instead of storing the token:
+
+```xml
+<configuration>
+  <packageSources>
+    <add key="ckw-github" value="https://nuget.pkg.github.com/mahsict/index.json" />
+  </packageSources>
+  <packageSourceCredentials>
+    <ckw-github>
+      <add key="Username" value="%GITHUB_USER%" />
+      <add key="ClearTextPassword" value="%GITHUB_PACKAGES_TOKEN%" />
+    </ckw-github>
+  </packageSourceCredentials>
+</configuration>
+```
+
+```sh
+dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.1
+```

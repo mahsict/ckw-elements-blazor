@@ -11,7 +11,10 @@
     <div class="example-row">
         @foreach (var variant in Enum.GetValues<ButtonVariant>())
         {
-            @foreach (var size in Enum.GetValues<ButtonSize>()) { <Button Variant="@variant" Size="@size" OnClick="Clicked">@variant / @size</Button> }
+            @foreach (var size in Enum.GetValues<ButtonSize>())
+            {
+                <Button Variant="@variant" Size="@size" OnClick="Clicked">@($"{variant} / {size}")</Button>
+            }
         }
         <Button Disabled>Deaktiviert</Button>
         <Button Loading>Lädt</Button>
