@@ -1,6 +1,8 @@
 # Release Notes
 
-This folder holds hand-written release notes for CKW Elements.
+This folder holds hand-written release notes for the upstream CKW Elements npm packages.
+Blazor previews use the version in the Razor project and a matching tag instead;
+see [Blazor preview publishing](../RELEASE.md#blazor-preview-package).
 
 Add a `<kebab-name>.md` note for every pull request that changes the public
 contract of `@ckwag/elements-tokens`, `@ckwag/elements-icons`, or

@@ -120,9 +120,9 @@ components:
   button-primary:
     backgroundColor: '{colors.primary}'
     textColor: '{colors.text-on-primary}'
-    typography: '{typography.label-m}'
-    rounded: '{rounded.sm}'
-    padding: 12px 24px
+    typography: '{typography.label-l}'
+    rounded: '{rounded.full}'
+    padding: 0px 20px
   button-primary-hover:
     backgroundColor: '{colors.primary-hover}'
   button-primary-active:
@@ -130,21 +130,21 @@ components:
   button-secondary:
     backgroundColor: '{colors.secondary}'
     textColor: '{colors.primary}'
-    typography: '{typography.label-m}'
-    rounded: '{rounded.sm}'
-    padding: 12px 24px
+    typography: '{typography.label-l}'
+    rounded: '{rounded.full}'
+    padding: 0px 20px
   button-secondary-hover:
     backgroundColor: '{colors.secondary-hover}'
   input-field:
     backgroundColor: '{colors.background-card}'
     textColor: '{colors.text-primary}'
-    typography: '{typography.body-s}'
+    typography: '{typography.body-m}'
     rounded: '{rounded.sm}'
-    padding: 12px 16px
+    padding: 0px 16px
   card:
     backgroundColor: '{colors.background-card}'
-    rounded: '{rounded.sm}'
-    padding: 24px
+    rounded: '{rounded.lg}'
+    padding: 16px
 ---
 
 ## Overview
@@ -154,8 +154,10 @@ communicates trust, sustainability, and clarity. Green is the brand color — it
 energy from nature. The UI is clean and functional, built for dashboards, portals, and
 customer-facing applications.
 
-The system uses a two-layer token model: primitives define raw values, semantics define
-purpose. Components consume only semantic tokens.
+The Blazor preview and React reference share design tokens, component CSS and SVG sources.
+Primitives define raw values. Components use semantic colors to express purpose.
+The front matter summarizes desktop defaults; `sm`, `md` and `lg` in this design format
+correspond to the CSS token suffixes `s`, `m` and `l`.
 
 ## Colors
 
@@ -163,13 +165,13 @@ The palette is anchored by a deep forest green for interaction and a neutral gre
 for text and structure. Accent hues (blue, yellow, orange, violet, khaki) are reserved
 for data visualization and status indicators.
 
-- **Primary (#365f10):** Deep forest green — all interactive elements (buttons, links, focus rings).
-- **Brand (#86bc46):** CKW brand green — logo, marketing accents, gradient endpoints. Never used as a button color.
+- **Primary (#365f10):** Deep forest green for primary actions and links. Focus rings use `--border-active`.
+- **Brand (#86bc46):** CKW brand green for the logo and marketing accents, not button backgrounds.
 - **Text Primary (#232623):** Near-black with green undertone for body text.
 - **Text Secondary (#4f544f):** Mid-grey for supporting text, captions, metadata.
-- **Background Default (#ffffff):** Pure white surface for content areas.
+- **Background Card (#ffffff):** Pure white surface for cards.
 - **Background Canvas (#fafafa):** Off-white for page-level canvas behind cards.
-- **Border Soft (#eff0ef):** Subtle divider between sections.
+- **Border Light (#eff0ef):** Subtle divider between sections.
 - **Status Error (#d73d19):** Orange-red for destructive actions and error states.
 - **Status Success (#21420b):** Dark green for confirmations.
 - **Status Warning (#785c01):** Dark amber for caution.
@@ -177,21 +179,22 @@ for data visualization and status indicators.
 
 ### Primitive Color Scales
 
-Seven hue ramps (green, grey, khaki, blue, yellow, orange, violet) each with 11 stops
-(50–900). Components never reference primitives directly — semantic tokens resolve to them.
+The palette includes green, grey, khaki, blue, yellow, orange and violet ramps
+plus neutrals. Components reference semantic colors, not the raw palette.
 
 ### Chart Colors
 
-Each hue provides a 5-step luminance ramp (very-light, light, medium, dark, very-dark)
-designed for accessible data visualization with sufficient contrast between adjacent series.
+Chart tokens provide luminance ramps from very light to very dark. Check the
+contrast of adjacent series and use labels or patterns in addition to color.
 
 ## Typography
 
 The typeface is **Gotham** — a geometric sans-serif that balances technical precision with
-approachability. Two weights cover the entire system:
+approachability. Applications must supply licensed fonts:
 
 - **Book (325):** Body text, display sizes, captions. Calm and readable.
 - **Medium (500):** Headings, labels, emphasis. Clear hierarchy without heaviness.
+- **Bold (700):** Emphasized metrics.
 
 Font fallback stack: `Gotham, "Helvetica Neue", Arial, system-ui, sans-serif`.
 
@@ -213,8 +216,9 @@ Font fallback stack: `Gotham, "Helvetica Neue", Arial, system-ui, sans-serif`.
 | Label S    | 14px | Medium | 18px        |
 | Caption    | 12px | Book   | 16px        |
 
-Desktop and mobile share the same type styles — responsive sizing is not part of the
-token system (handled at layout level).
+The table shows desktop examples at a 16px root size. Generated CSS overrides
+responsive typography variables at `max-width: 767px`. Use the `ckw-text-*`
+utilities to pick up both sets of values.
 
 ## Layout
 
@@ -240,13 +244,13 @@ The spacing scale is linear with intentional gaps for visual rhythm:
 
 ## Elevation & Depth
 
-Five shadow levels provide consistent elevation:
+Shadow tokens provide consistent elevation:
 
 | Level | Value                          | Use                       |
 | ----- | ------------------------------ | ------------------------- |
-| XS    | `0 1px 2px rgba(0,0,0,0.04)`   | Subtle lift (inputs)      |
-| S     | `0 2px 20px rgba(0,0,0,0.06)`  | Cards at rest             |
-| M     | `0 4px 24px rgba(0,0,0,0.08)`  | Elevated cards, dropdowns |
+| XS    | `0 1px 2px rgba(0,0,0,0.04)`   | Static cards              |
+| S     | `0 2px 20px rgba(0,0,0,0.06)`  | Linked cards at rest      |
+| M     | `0 4px 24px rgba(0,0,0,0.08)`  | Linked cards on hover     |
 | L     | `0 8px 32px rgba(0,0,0,0.1)`   | Modals, popovers          |
 | XL    | `0 16px 48px rgba(0,0,0,0.14)` | Full-screen overlays      |
 
@@ -261,9 +265,9 @@ Border radius uses a compact scale:
 | ----- | ------- | ------------------------------------- |
 | none  | 0px     | Sharp edges (tables, dividers)        |
 | xs    | 2px     | Subtle rounding (tags, badges)        |
-| sm    | 8px     | Default for cards, buttons, inputs    |
+| sm    | 8px     | Input fields                          |
 | md    | 16px    | Prominent rounding (modals, callouts) |
-| lg    | 24px    | Pill-shaped containers                |
+| lg    | 24px    | Cards                                 |
 | xl    | 32px    | Large decorative shapes               |
 | full  | 99999px | Perfect circles, pill buttons         |
 
@@ -271,13 +275,15 @@ Border weights: `1px` (default), `2px` (emphasis), `3px` (active indicators).
 
 ## Icons
 
-Icons come from `@ckwag/elements-icons` as React components that inherit `currentColor`.
+Both implementations generate icons from the same SVGs and inherit `currentColor`.
 
 - **Canvas and style:** 24px canvas, glyph at most 20px with a 2px safe area, 1.67px stroke with round caps and joins,
   one flat vector in one colour.
 - **Naming:** kebab-case, `<noun>[-modifier][-direction][-circle][-filled]`. `-filled` is always last, outline icons
   have no suffix (`arrow-left-circle`, `arrow-left-circle-filled`). Component name: `Icon` plus PascalCase.
-- **Usage:** `import { IconSearch } from '@ckwag/elements-icons';` then `<IconSearch aria-hidden="true" />`, or
+- **Blazor:** `@using Ckw.Elements.Blazor.Icons`, then `<IconSearch />` for decoration
+  or `<IconSearch Title="Search" />` for a meaningful icon. `Size` defaults to 24.
+- **React:** `import { IconSearch } from '@ckwag/elements-icons';` then `<IconSearch aria-hidden="true" />`, or
   `<IconSearch title="Search" />` for a labelled icon. `size` defaults to 24. Prefer named imports over
   `<Icon name="…" />`, which references every icon.
 - **Deprecated names:** renamed icons stay available as deprecated aliases until the next major version
@@ -289,7 +295,7 @@ Icons come from `@ckwag/elements-icons` as React components that inherit `curren
 
 ### Button Primary
 
-The primary action. Deep green background, white text, `sm` radius.
+The primary action. Deep green background, white text, fully rounded ends.
 
 - **Default:** `#365f10` bg, white text
 - **Hover:** `#21420b` bg (darker)
@@ -297,7 +303,7 @@ The primary action. Deep green background, white text, `sm` radius.
 
 ### Button Secondary
 
-The secondary action. White background, green text, green border on hover.
+The secondary action. White background, green text and a green inset outline.
 
 - **Default:** white bg, `#365f10` text
 - **Hover:** `#e4f3d3` bg (light green tint)
@@ -305,11 +311,14 @@ The secondary action. White background, green text, green border on hover.
 
 ### Input Field
 
-White background, `sm` radius, `1px` medium border. Focus state uses `border-active`.
+White background, `--border-radius-s` and a `1px` `--border-strong` border.
+Focus uses `--border-active` unless the field has an error.
 
 ### Card
 
-White background, `sm` radius, `xl` padding (24px). Elevation via shadow-s.
+White background, `--border-radius-l` and medium (16px) or large (24px) spacing,
+including the border. Static cards use `--shadow-xs`; linked cards use
+`--shadow-s` at rest and `--shadow-m` on hover.
 
 ## Do's and Don'ts
 

@@ -2,6 +2,10 @@
 
 Design tokens for CKW Elements, generated from Figma Variables through Tokens Studio and Style Dictionary.
 
+These instructions cover npm consumers. The Blazor NuGet package includes the
+generated CSS as `_content/Ckw.Elements.Blazor/tokens.css`. Load it before
+`_content/Ckw.Elements.Blazor/styles.css` without installing this npm package.
+
 ## Install
 
 ```bash

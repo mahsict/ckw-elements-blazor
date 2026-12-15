@@ -34,7 +34,7 @@ Prerequisites for a maintainer:
 - Claude Code in a checkout of this repository (the skill loads from `.claude/skills/add-icons-to-figma`).
 - The Figma MCP server connected with the maintainer's own Figma account, with edit access to the CKW Elements file
   (tools used: `create_session`, `use_figma`, `get_screenshot`, `get_figma_skill`).
-- Node 20+ and pnpm 10+ (repo engines) and write access to the repository for the sync.
+- Node 22+ and pnpm 10+ (repo engines) and write access to the repository for the sync.
 
 Smoke test for a new maintainer, read-only, about two minutes:
 
@@ -45,7 +45,7 @@ Smoke test for a new maintainer, read-only, about two minutes:
 3. If a script throws "Anchor node missing", the Figma Icons frame was restructured: update the node ids (see "Where
    things are") in the scripts and in this file before doing anything else.
 
-## The standard (measured on the existing 119 icons)
+## The icon standard
 
 - Component `Icon/<name>`, 24x24, **no fill on the component frame** (not even an invisible one), exactly one
   `Vector` child (flattened, no strokes).
@@ -124,7 +124,11 @@ are exported. Everything runs from the root of the `ckw-elements` checkout. The 
 described for humans in `packages/icons/CONTRIBUTING.md` (keep it in sync when you change this skill or the scripts)
 and in `ARCHITECTURE.md` ("D3. I added or changed icons in Figma").
 
-**Normally nothing is needed here.** The GitHub Action "Icons sync" (`.github/workflows/icons-sync.yml`) runs every
+**Blazor fork:** the inherited workflow does not generate Razor icons. After SVG or alias changes,
+run `node scripts/generate-blazor-icons.mjs` from the repository root and verify with `--check`.
+The following automation describes the upstream React workflow when configured.
+
+The GitHub Action "Icons sync" (`.github/workflows/icons-sync.yml`) runs every
 night, reads the _Ready_ rows through the Figma REST API (`packages/icons/sync-from-figma.mjs`) and opens or updates
 one pull request (`chore/icons-sync`) that a developer reviews and merges. So after placing icons, tell the
 maintainer: the icons arrive as a pull request with the next nightly run, or right away with Actions › Icons sync ›

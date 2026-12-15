@@ -1,8 +1,13 @@
 # Known issues
 
+For the native preview, start with the [Blazor limitations](#blazor-port-srcckwelementsblazor)
+and [remaining migration checks](./MIGRATION.md#outstanding-cutover-gates).
+The Radix, TypeScript and JSX notes concern the React reference only.
+Both implementations use the same design tokens.
+
 ## Select options cannot have an empty value
 
-`Select` is built on `@radix-ui/react-select` 2.4.1. Radix reserves the empty
+React `Select` is built on `@radix-ui/react-select`. Radix reserves the empty
 string (`''`) to represent no selection and show the placeholder. An option
 with an empty value is passed directly to Radix as a `Select.Item`, which
 throws during rendering. Since `SelectOption.value` is typed as `string`, this
@@ -113,6 +118,8 @@ workaround if Radix moves focus to the trigger itself.
 
 These apply to the native Blazor components described in `MIGRATION.md`, not to the React packages.
 
+- **Hosting:** the preview targets Interactive Server. WebAssembly and Auto are not supported.
+- **Select values:** use unique, nonempty option values and a placeholder for no selection.
 - **Select needs the Popover API.** The listbox is a `popover="manual"` element positioned by
   `wwwroot/js/fields.js` (Chrome/Edge 114+, Safari 17+, Firefox 125+). Older browsers cannot open it.
 - **Select and SegmentedControl need an interactive circuit.** They render during prerendering but their keyboard

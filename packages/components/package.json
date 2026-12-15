@@ -1,7 +1,7 @@
 {
   "name": "@ckwag/elements",
   "version": "0.0.1",
-  "description": "CKW Elements UI Components",
+  "description": "CKW Elements React components, TypeScript declarations and styles",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {

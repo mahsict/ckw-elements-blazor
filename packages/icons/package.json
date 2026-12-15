@@ -1,7 +1,7 @@
 {
   "name": "@ckwag/elements-icons",
   "version": "0.0.1",
-  "description": "CKW Elements icon library",
+  "description": "React SVG icons generated from the shared CKW Elements icon sources",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {

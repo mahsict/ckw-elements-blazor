@@ -1,12 +1,19 @@
 @page "/usage"
 <PageTitle>Blazor verwenden</PageTitle>
 <h1>Verwendung</h1>
-<p>Die Bibliothek richtet sich an Blazor Interactive Server. WebAssembly und Auto sind nicht Teil des unterstützten Umfangs.</p>
-<pre><code>dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2 --source ./artifacts/packages</code></pre>
-<p>Für eine auf GitHub Packages veröffentlichte Preview kann stattdessen der authentifizierte Feed
-    <code>https://nuget.pkg.github.com/mahsict/index.json</code> verwendet werden. Die Einrichtung ist in MIGRATION.md beschrieben.</p>
+<p>Die Preview unterstützt Blazor Interactive Server unter .NET 10 und 11, nicht WebAssembly oder Auto. Deine Anwendung benötigt weder Node.js noch React.</p>
+<h2>Paket installieren</h2>
+<p>Richte den authentifizierten NuGet-Feed <code>https://nuget.pkg.github.com/mahsict/index.json</code> wie in <code>MIGRATION.md</code> beschrieben ein. Führe danach im Projektordner diesen Befehl aus:</p>
+<pre><code>dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2</code></pre>
+<p>Für ein lokal erstelltes Paket gib stattdessen mit <code>--source</code> den Pfad zum Ordner mit der <code>.nupkg</code>-Datei an.</p>
+<h2>Komponenten einbinden</h2>
+<p>Setze den Rendermodus in der Anwendung auf <code>InteractiveServer</code>. Lade in <code>App.razor</code> zuerst die Design-Tokens und danach die Komponentenstile:</p>
 <pre><code>&lt;link rel="stylesheet" href="_content/Ckw.Elements.Blazor/tokens.css" /&gt;
 &lt;link rel="stylesheet" href="_content/Ckw.Elements.Blazor/styles.css" /&gt;</code></pre>
-<p>RenderMode wird in der Anwendung gesetzt. Parameter sind PascalCase; Inhalte verwenden RenderFragment und Formulare @("@bind-Value"). Schriftdateien müssen separat lizenziert werden.</p>
+<p>Importiere die Bibliothek in <code>_Imports.razor</code> oder direkt auf der interaktiven Seite. Mit <code>@("@bind-Value")</code> bindest du ein Feld an eine Variable:</p>
+<pre><code>@@using Ckw.Elements.Blazor
+&lt;InputField Label="Name" @@bind-Value="name" /&gt;
+@@code { private string? name; }</code></pre>
+<p>Die Icons findest du im Namespace <code>Ckw.Elements.Blazor.Icons</code>. Für Gotham benötigst du separat lizenzierte Schriftdateien.</p>
 <h2>Migrationsstatus</h2>
-<p>Die Komponenten-Portierung ist begonnen. Vollständiger Storybook-Ersatz, Browserparität und die Entfernung des alten Stacks stehen noch aus.</p>
+<p>Der Explorer zeigt ausgewählte Beispiele. Bis alle Varianten, Interaktionen und visuellen Unterschiede geprüft sind, bleibt Storybook die React-Referenz.</p>

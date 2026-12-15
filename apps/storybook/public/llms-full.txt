@@ -1,6 +1,7 @@
-# CKW Elements - AI Agent Guide
+# CKW Elements - React reference for AI agents
 
-CKW Elements is a token-first React design system. Build UI by importing tokens, icons, and components from the packages instead of copying styles from Storybook.
+This guide covers React and the shared design tokens. Import npm packages rather than copying styles from Storybook.
+For the native Blazor preview, use the fork's `MIGRATION.md` and `src/Ckw.Elements.Blazor/README.md`. Razor APIs and render modes differ from React.
 
 ## Install
 
@@ -74,7 +75,7 @@ import rawTokens from '@ckwag/elements-tokens/tokens.json';
 
 ## Component APIs
 
-All prop values are lowercase in code. Figma shows the same values in Title Case (`Variant=Primary` maps to `variant="primary"`). Components forward native HTML attributes where noted.
+React variant values are lowercase. Figma shows the same values in Title Case (`Variant=Primary` maps to `variant="primary"`). Components forward native HTML attributes where noted.
 
 ### Button
 
@@ -110,6 +111,36 @@ All prop values are lowercase in code. Figma shows the same values in Title Case
 - `icon`: React node; required for `neutral` and `brand` when `showIcon` is true
 - `children`: short label; the meaning must always be in the text
 - Accepts native `<span>` props
+
+### Card and KeyValueList
+
+```tsx
+<Card padding="large">
+  <CardHeader>
+    <CardTitle>Invoice</CardTitle>
+    <CardDescription>Current month</CardDescription>
+  </CardHeader>
+  <CardContent>
+    <KeyValueList>
+      <KeyValueItem label="Usage">250 kWh</KeyValueItem>
+      <KeyValueItem label="Total" total>CHF 75.00</KeyValueItem>
+    </KeyValueList>
+  </CardContent>
+  <CardFooter><TextLink href="/invoices">All invoices</TextLink></CardFooter>
+</Card>
+```
+
+- `padding`: `medium` (default) or `large`. `href` makes the entire card a link; do not nest other interactive controls in a linked card. `showChevron` defaults to true for linked cards.
+- `KeyValueList` renders a `dl`. `layout` is `inline` (default) or `stacked`. Each `KeyValueItem` takes a `label` and child content; `total` emphasizes a summary row.
+
+### TextLink
+
+```tsx
+<TextLink href="/help" variant="inline">Help</TextLink>
+```
+
+- `variant`: `standalone` (default) or `inline`; `size`: `large` (default), `medium` or `small`.
+- `external` opens a new tab by default. Use `asChild` to supply a router link as the child.
 
 ### InputField
 
@@ -227,6 +258,7 @@ All prop values are lowercase in code. Figma shows the same values in Title Case
 - `title`: React node
 - `children`: React node
 - `icon`: React node; defaults to the status icon
+- `actions`: optional React node for related links or buttons
 - `showIcon`: boolean, defaults to true
 - `breakpoint`: `auto` (default), `desktop`, `mobile`
 - `role`: defaults to `note`
@@ -265,7 +297,8 @@ All prop values are lowercase in code. Figma shows the same values in Title Case
 <LoadingSpinner size={20} />
 ```
 
-- `size`: number in pixels, defaults to 20
+- `variant`: `brand` (default) or `inline` (uses the current text color)
+- `size`: number in pixels, defaults to 20 for `brand` or 24 for `inline`
 - `className`: string
 
 ## Icons

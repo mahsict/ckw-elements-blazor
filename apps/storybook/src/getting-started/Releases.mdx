@@ -6,13 +6,13 @@ import { releaseNotes } from '../data/releases';
 <div className="sb-unstyled">
   <div className="docs-page-title">Releases</div>
   <div className="docs-description">
-    Release history for CKW Elements packages.
+    Upstream npm releases for the React reference. Blazor previews use a separate NuGet feed on GitHub Packages.
   </div>
 
   <div className="docs-section" style={{ marginTop: '48px' }}>
     <div className="docs-section-title">Development Builds</div>
     <div className="docs-subsection-description">
-      Every push to <code>main</code> publishes a pre-release version under the
+      After successful CI on <code>main</code>, the upstream workflow publishes under the{' '}
       <code>dev</code> dist-tag. Use these builds to test unreleased changes
       before the next stable release.
     </div>
@@ -27,7 +27,7 @@ npm install @ckwag/elements-tokens@dev @ckwag/elements-icons@dev @ckwag/elements
   <div className="docs-subsection-description" style={{ marginTop: '16px', marginBottom: '48px' }}>
     The <code>dev</code> tag never affects the default <code>latest</code> tag.
     Running <code>npm install @ckwag/elements</code> without an explicit tag
-    always resolves to the last stable release listed below.
+    uses the registry's current default tag.
   </div>
 
   <div className="docs-section">

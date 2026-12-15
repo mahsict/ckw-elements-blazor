@@ -2,59 +2,94 @@
 
 <img src=".github/header_graphic_text.png" alt="CKW Elements – The CKW Design System for a harmonized and accessible user experience across digital touchpoints." width="100%" />
 
-# CKW Elements
+# CKW Elements for Blazor
 
-**Design tokens and component library for CKW AG**
+**Native Razor components for Blazor Interactive Server on .NET 10 and 11**
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](./LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
-[![pnpm](https://img.shields.io/badge/pnpm-%3E%3D10-orange.svg)](https://pnpm.io)
-[![Storybook](https://img.shields.io/badge/docs-Storybook-ff4785.svg)](https://ckwag.github.io/ckw-elements/)
-
-[Live Documentation](https://ckwag.github.io/ckw-elements/) · [Architecture](./ARCHITECTURE.md) · [Contributing](#contributing)
+[Package setup](./src/Ckw.Elements.Blazor/README.md) · [Migration](./MIGRATION.md) · [Architecture](./ARCHITECTURE.md) · [Contributing](#contributing)
 
 </div>
 
 ---
 
-## Overview
+## Quick Start
 
-> **Blazor migration in progress:** the native .NET 10/11 implementation is in
-> [`src/Ckw.Elements.Blazor`](./src/Ckw.Elements.Blazor), with a local explorer in
-> [`apps/Ckw.Elements.Explorer`](./apps/Ckw.Elements.Explorer). See
-> [the migration guide](./MIGRATION.md) for setup, API mappings, and outstanding
-> cutover gates. The React documentation below remains the reference until parity
-> is approved; this is not yet a completed replacement.
+This fork ports CKW Elements to Blazor. **`Ckw.Elements.Blazor` is a preview**, not a
+drop-in replacement for React. Use the local Explorer to try the Razor components.
+The [upstream Storybook](https://ckwag.github.io/ckw-elements/) shows the React
+reference, not a hosted Blazor app. See [what still needs comparison](./MIGRATION.md#outstanding-cutover-gates).
 
-CKW Elements is a design system that bridges Figma and code. Tokens are authored as Figma Variables, exported via Tokens Studio, and transformed into **CSS Custom Properties**, **JavaScript modules**, and **TypeScript declarations** through Style Dictionary v5.
+### Use the NuGet preview
 
-The result: a single source of truth for colors, typography, spacing, borders, shadows, and React components that can be consumed directly from npm packages.
+In a Blazor Web App configured for Interactive Server, [configure the authenticated GitHub Packages feed](./src/Ckw.Elements.Blazor/README.md#installation).
+Run this from your app directory. You do not need Node, npm packages or React.
 
-## What's Included
+```sh
+dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2
+```
+
+Load the package styles in `Components/App.razor`, in this order:
+
+```html
+<link rel="stylesheet" href="_content/Ckw.Elements.Blazor/tokens.css" />
+<link rel="stylesheet" href="_content/Ckw.Elements.Blazor/styles.css" />
+```
+
+Try this on an interactive page:
+
+```razor
+@using Ckw.Elements.Blazor
+
+<InputField Label="Name" @bind-Value="name" />
+<Button OnClick="Clear">Clear</Button>
+
+@code {
+    private string? name;
+    private void Clear() => name = null;
+}
+```
+
+See the [migration guide](./MIGRATION.md) for local packages, `EditForm`, icons and React-to-Razor API mappings.
+WebAssembly and Auto are outside the preview's scope.
+
+### Run the Explorer from source
+
+Use the SDK specified by [global.json](./global.json). The port is on `feat/blazor-port`, not the React-only `main`.
+The checkout includes generated icons and token CSS, so running the Explorer does not require rebuilding the npm packages.
+
+```sh
+git clone --branch feat/blazor-port https://github.com/mahsict/ckw-elements-blazor.git
+cd ckw-elements-blazor
+dotnet run --project apps/Ckw.Elements.Explorer -f net11.0 --launch-profile http
+```
+
+Open [localhost:5261](http://localhost:5261) for examples, `/usage` for setup,
+`/foundations` for tokens and `/icons` for the searchable catalog.
+Use `-f net10.0` if you have the .NET 10 runtime. For both test suites and asset regeneration, see [Build and local explorer](./MIGRATION.md#build-and-local-explorer).
+
+## Shared assets and React reference
 
 | Package                                         | Status    | Description                                                 |
 | ----------------------------------------------- | --------- | ----------------------------------------------------------- |
 | [`@ckwag/elements-tokens`](./packages/tokens)   | ✅ Active | Design tokens (CSS + JS + DTCG JSON)                        |
 | [`@ckwag/elements`](./packages/components)      | ✅ Active | React component library (ESM + types + CSS)                 |
 | [`@ckwag/elements-icons`](./packages/icons)     | ✅ Active | React SVG icon set (ESM + types)                            |
-| [`@ckwag/elements-storybook`](./apps/storybook) | ✅ Active | [Documentation site](https://ckwag.github.io/ckw-elements/) |
+| [`@ckwag/elements-storybook`](./apps/storybook) | Private   | React documentation and comparison stories                  |
 
-## Quick Start
+To run the reference locally, use Node.js >= 22 and pnpm >= 10 from the repository root:
 
 ```bash
-git clone https://github.com/CKWAG/ckw-elements.git
-cd ckw-elements
-pnpm install
+pnpm install --frozen-lockfile
+pnpm --filter @ckwag/elements-tokens run build
 pnpm --filter @ckwag/elements-storybook run dev
 ```
 
-> **Prerequisites:** Node.js >= 22, pnpm >= 10
-
-Storybook opens at [localhost:6006](http://localhost:6006) with the full token documentation.
+Storybook opens at [localhost:6006](http://localhost:6006).
 
 ## React Usage
 
-Install the packages in any React application:
+For React 18 or 19 only, use the upstream npm packages:
 
 ```bash
 npm install @ckwag/elements-tokens @ckwag/elements-icons @ckwag/elements
@@ -62,7 +97,7 @@ npm install @ckwag/elements-tokens @ckwag/elements-icons @ckwag/elements
 
 > **SSR limitation:** `@ckwag/elements` does not currently support server-side rendering. In frameworks such as Next.js, render CKW Elements components client-side only; a `'use client'` directive alone does not disable Next.js prerendering.
 
-> **Development builds:** To use the latest unreleased version from `main`, install with the `dev` tag:
+> **Development builds:** To try the upstream npm development build, install with the `dev` tag:
 >
 > ```bash
 > npm install @ckwag/elements-tokens@dev @ckwag/elements-icons@dev @ckwag/elements@dev
@@ -119,7 +154,7 @@ export function Example() {
         defaultValue="monthly"
         aria-label="Billing period"
       />
-      <Button variant="primary">Save</Button>
+      <Button type="submit" variant="primary">Save</Button>
     </form>
   );
 }
@@ -127,7 +162,7 @@ export function Example() {
 
 ## Token Usage
 
-Import the token CSS file into your project:
+The Blazor package supplies `tokens.css` as a static web asset. For npm consumers, import it with:
 
 ```css
 @import '@ckwag/elements-tokens/tokens.css';
@@ -137,9 +172,9 @@ Then use semantic tokens in your styles:
 
 ```css
 .card {
-  background: var(--background-default);
+  background: var(--background-card);
   color: var(--text-primary);
-  border: var(--border-weight-s) solid var(--border-soft);
+  border: var(--border-weight-s) solid var(--border-light);
   border-radius: var(--border-radius-s);
   padding: var(--spacing-l);
   box-shadow: var(--shadow-s);
@@ -175,7 +210,7 @@ import rawTokens from '@ckwag/elements-tokens/tokens.json';
 
 ## AI Agent Support
 
-The repository includes [AGENTS.md](./AGENTS.md) for coding agents. The deployed Storybook also exposes plain-text resources that are easier for agents to fetch than a rendered browser UI:
+Start with [llms.txt](./llms.txt) and [AGENTS.md](./AGENTS.md) for this fork. Storybook exposes separate React resources:
 
 - `llms.txt` — short entrypoint
 - `llms-full.txt` — package usage, component APIs, and rules
@@ -204,12 +239,12 @@ Figma Variables
 
 Tokens are organized in two layers:
 
-- **Primitive** — Raw values (79 colors, 15 spacing, 7 radii, etc.)
+- **Primitive** — Raw values for colors, spacing, radii and other design decisions
 - **Semantic** — Purpose-driven references (`--interactive-primary`, `--text-secondary`, etc.)
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for full pipeline details.
 
-## Scripts
+## React and token scripts
 
 | Command                                             | Description                             |
 | --------------------------------------------------- | --------------------------------------- |
@@ -221,10 +256,10 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for full pipeline details.
 | `pnpm format:check`                                 | Check formatting (CI)                   |
 | `pnpm --filter @ckwag/elements-storybook run dev`   | Start Storybook                         |
 | `pnpm --filter @ckwag/elements-storybook run build` | Build Storybook                         |
-| `pnpm -r run build`                                 | Build all packages                      |
+| `pnpm -r run build`                                 | Build the pnpm workspace                |
 | `pnpm release:validate`                             | Validate build, release metadata, pack  |
 
-## Tech Stack
+## React reference tooling
 
 | Tool                                              | Purpose                  |
 | ------------------------------------------------- | ------------------------ |
@@ -239,17 +274,15 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for full pipeline details.
 
 ## Contributing
 
-We welcome contributions! Here's how to get started:
-
-1. Clone and install (see [Quick Start](#quick-start))
-2. Create a feature branch from `main`
-3. Make your changes — Prettier runs automatically on commit via Husky
-4. Verify visually in Storybook
-5. Open a Pull Request
+Base Blazor work on the port branch while it is separate from `main`. Add Razor components under
+`src/Ckw.Elements.Blazor/Components`, demonstrate them in the Explorer and cover behavior with
+bUnit and browser tests. Compare against the corresponding React examples. See [AGENTS.md](./AGENTS.md)
+for both sets of checks and [known issues](./KNOWN_ISSUES.md) for browser and accessibility constraints.
 
 ### Visual regression review
 
-After CI checks succeed, [Chromatic](https://www.chromatic.com/storybook) captures Storybook stories
+Chromatic covers the React reference, not the Explorer. After the `check` job succeeds,
+[Chromatic](https://www.chromatic.com/storybook) captures Storybook stories
 on pull requests, pushes to `main`, and merge queues and compares them with approved baselines.
 The CI workflow can also be started manually from GitHub Actions. Visual changes do not fail the
 **Visual regression** job and are not automatically accepted. Chromatic's **UI Tests** status stays
@@ -276,16 +309,16 @@ created by workflows using `GITHUB_TOKEN` do not trigger CI; close and reopen th
 push a commit to it. Chromatic uploads the built Storybook, including its static assets, so ensure
 their licensing permits hosting there before enabling the integration.
 
-### Adding a Component
+### React component files
 
 ```
 packages/components/src/ComponentName/
 ├── ComponentName.tsx          # React component (semantic tokens only)
 ├── ComponentName.stories.tsx  # Interactive stories
-└── ComponentName.mdx          # Documentation page
+└── Overview.mdx               # Documentation page
 ```
 
-### Code Style
+### React code style
 
 - 2-space indent, single quotes, semicolons, trailing commas
 - `interface` for props (never `type`)
@@ -296,19 +329,23 @@ packages/components/src/ComponentName/
 
 1. Export from Tokens Studio → save to `packages/tokens/tokens-raw.json`
 2. Run `pnpm tokens:sync`
-3. Verify in Storybook
-4. Commit
+3. Run `pnpm tokens:check`, rebuild the Explorer and compare with Storybook
+4. Review the source and regenerated files together
 
 ## Project Structure
 
 ```
-ckw-elements/
+ckw-elements-blazor/
+├── Ckw.Elements.Blazor.slnx  Library, Explorer and test projects
+├── src/Ckw.Elements.Blazor/  Razor class library and static web assets
+├── tests/                    bUnit and Playwright + axe
 ├── packages/
 │   ├── tokens/              Design tokens (CSS + JS output)
 │   ├── components/          React component library
 │   └── icons/               React SVG icon set
 ├── apps/
-│   └── storybook/           Documentation site
+│   ├── Ckw.Elements.Explorer/ Local Blazor examples
+│   └── storybook/           React reference
 ├── ARCHITECTURE.md          Full technical reference
 ├── PIPELINE.md              Designer-facing guide (German)
 └── AGENTS.md                AI agent reference
@@ -316,10 +353,10 @@ ckw-elements/
 
 ## Further Reading
 
-- **[Live Documentation](https://ckwag.github.io/ckw-elements/)** — Browse tokens and components interactively
+- **[React Storybook](https://ckwag.github.io/ckw-elements/)** — Browse upstream tokens and React components
 - **[ARCHITECTURE.md](./ARCHITECTURE.md)** — Pipeline spec, Style Dictionary config, data flow
 - **[PIPELINE.md](./PIPELINE.md)** — Non-technical guide for designers (German)
-- **[RELEASE.md](./RELEASE.md)** — Versioning, release validation, and npm publishing process
+- **[RELEASE.md](./RELEASE.md)** — Blazor previews and the separate upstream npm workflows
 
 ## License
 

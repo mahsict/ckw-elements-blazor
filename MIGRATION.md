@@ -8,22 +8,28 @@ parity. See [RELEASE.md](./RELEASE.md#blazor-preview-package) for tag-based publ
 
 ## Build and local explorer
 
-Use the SDK selected by `global.json`. Contributors need Node/pnpm for the
-existing token pipeline, but NuGet consumers do not.
+Use the SDK selected by `global.json` on `feat/blazor-port`. The checkout
+includes token CSS and generated Razor icons. For a normal build, run:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm --filter @ckwag/elements-tokens run build
-node scripts/generate-blazor-icons.mjs
 dotnet build Ckw.Elements.Blazor.slnx -c Release
-dotnet run --project apps/Ckw.Elements.Explorer -f net11.0
+dotnet run --project apps/Ckw.Elements.Explorer -c Release -f net11.0 --no-build --launch-profile http
 ```
 
-Use `-f net10.0` with the corresponding runtime installed. The explorer uses
-Interactive Server and prerenders by default. Select and SegmentedControl use
-small browser modules; Select requires the browser Popover API.
+Open [the Explorer](http://localhost:5261). Use `-f net10.0` with the
+corresponding runtime installed. The Explorer prerenders by default and uses
+Interactive Server, not WebAssembly or Auto. Select and SegmentedControl share
+a browser module; Select requires the browser Popover API.
 
-Run component tests on both frameworks:
+Only regenerate assets when needed. With Node >= 22 and pnpm >= 10, run
+`pnpm install --frozen-lockfile` and `pnpm --filter @ckwag/elements-tokens run build`
+to rebuild from `tokens.json`, or `pnpm tokens:sync` for a new Tokens Studio
+export. After SVG or alias changes run `node scripts/generate-blazor-icons.mjs`.
+Rebuild the solution after changing assets.
+
+## Tests
+
+Install both ASP.NET Core runtimes to run each suite on both frameworks:
 
 ```sh
 dotnet test tests/Ckw.Elements.Blazor.Tests -c Release
@@ -59,8 +65,8 @@ node scripts/generate-blazor-icons.mjs --check
 
 ## Consumer setup
 
-The package ID is `Ckw.Elements.Blazor`. After a successful preview workflow,
-install from GitHub Packages (`https://nuget.pkg.github.com/mahsict/index.json`).
+`Ckw.Elements.Blazor` version `0.1.0-preview.2` was published to GitHub
+Packages (`https://nuget.pkg.github.com/mahsict/index.json`).
 The feed requires authentication even for public packages: use a
 personal access token (classic) with `read:packages`. Reference it from
 `nuget.config` through environment variables instead of storing the token:
@@ -79,6 +85,8 @@ personal access token (classic) with `read:packages`. Reference it from
 </configuration>
 ```
 
+Set both variables and run in the consuming app directory:
+
 ```sh
 dotnet add package Ckw.Elements.Blazor --version 0.1.0-preview.2
 ```
@@ -94,6 +102,9 @@ Import `Ckw.Elements.Blazor` and `Ckw.Elements.Blazor.Icons` in `_Imports.razor`
 Load `_content/Ckw.Elements.Blazor/tokens.css` before
 `_content/Ckw.Elements.Blazor/styles.css`. Use paths relative to the host's base
 path. Configure Interactive Server in the host, not on individual components.
+The [package README](./src/Ckw.Elements.Blazor/README.md#application-setup)
+shows a complete page example. See [Program.cs](./apps/Ckw.Elements.Explorer/Program.cs)
+and [App.razor](./apps/Ckw.Elements.Explorer/Components/App.razor) for a working host.
 An installed NuGet package contains its static web assets and does not run Node.
 
 Gotham fonts and CKW logos are not library assets. Consumers must provide fonts
@@ -128,12 +139,22 @@ Validation messages and modified state come from the EditContext. Explicit
 `ErrorText` takes precedence. Standalone fields do not require an EditForm.
 
 ```razor
-<EditForm Model="model">
+<EditForm Model="model" FormName="contact">
     <DataAnnotationsValidator />
     <InputField Label="Name" @bind-Value="model.Name" />
     <Checkbox Label="Akzeptieren" @bind-Value="model.Accepted" />
     <Button Type="submit">Speichern</Button>
 </EditForm>
+
+@code {
+    private readonly Contact model = new();
+
+    private sealed class Contact
+    {
+        public string? Name { get; set; }
+        public bool? Accepted { get; set; } = false;
+    }
+}
 ```
 
 `model.Accepted` is `bool?`. Native form resets restore unbound defaults;

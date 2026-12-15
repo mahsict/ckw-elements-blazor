@@ -2,7 +2,7 @@
  * Card Styles
  *
  * Uses only semantic design tokens from @ckwag/elements-tokens.
- * Static card: 1px border-soft, shadow-xs. Interactive card (link): same border, shadow-s, hover shadow-m,
+ * Static card: 1px border-light, shadow-xs. Interactive card (link): same border, shadow-s, hover shadow-m,
  * focus ring 2px border-active with 2px offset (concentric to the card radius).
  * Padding: medium (16px), large (24px).
  */

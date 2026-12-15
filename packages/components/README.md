@@ -1,6 +1,8 @@
 # @ckwag/elements
 
-React components for the CKW Elements design system.
+React 18/19 components for the CKW Elements design system. This npm package
+is the React reference, not the native `Ckw.Elements.Blazor` NuGet package.
+The Blazor build reuses the component styles, not the React runtime.
 
 ## Install
 
@@ -61,7 +63,7 @@ export function Example() {
         defaultValue="monthly"
         aria-label="Billing period"
       />
-      <Button variant="primary">Save</Button>
+      <Button type="submit" variant="primary">Save</Button>
     </form>
   );
 }

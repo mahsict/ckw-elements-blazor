@@ -1,7 +1,7 @@
 # Token Pipeline — Wie Design-Tokens von Figma in den Code kommen
 
 Dieses Dokument erklärt wie unser Token-System funktioniert — ohne technischen Jargon.
-Für die technische Dokumentation siehe `ARCHITECTURE.md`.
+Die Schritte für den Blazor-Build stehen in [MIGRATION.md](./MIGRATION.md).
 
 ---
 
@@ -17,7 +17,7 @@ den Token `interactive-primary` — und der Token weiss, welche Farbe gemeint is
 Es gibt Tokens für Farben (Primitiv und Semantisch), Abstände, Rahmen,
 Schrift-Einstellungen (Desktop + Mobile), Schatten, einen Verlauf und die
 Schriftart. Die genaue Anzahl ändert sich mit jedem Figma-Export; die aktuelle
-Liste zeigt Storybook auf den Foundations-Seiten.
+Liste findest du im Blazor-Explorer unter `/foundations` und in der React-Referenz in Storybook.
 
 ---
 
@@ -36,8 +36,8 @@ Liste zeigt Storybook auf den Foundations-Seiten.
   │  (Drop-Ordner)│
   └──────┬───────┘
          │
-         │  Doppelklick auf "Start Token Sync"
-         │  (alles danach passiert automatisch)
+         │  Export als packages/tokens/tokens-raw.json übernehmen
+         │  pnpm tokens:sync ausführen
          ▼
   ┌──────────────┐
   │  Aufbereitung │  Die Rohdaten werden in ein sauberes Format gebracht
@@ -45,7 +45,7 @@ Liste zeigt Storybook auf den Foundations-Seiten.
          │
          ▼
   ┌──────────────┐
-  │  Code-Dateien │  Zwei fertige Dateien: tokens.css und tokens.js
+  │  Code-Dateien │  CSS, JavaScript, Typdeklarationen und JSON
   └──────┬───────┘
          │
          │  Werden verwendet von …
@@ -53,8 +53,8 @@ Liste zeigt Storybook auf den Foundations-Seiten.
     ┌────┴────────────────┐
     ▼                     ▼
   ┌──────────┐     ┌───────────┐
-  │ Storybook │     │  Produkte  │
-  │ (Doku)    │     │  (MyCKW …) │
+  │ Blazor    │     │  React     │
+  │ Explorer  │     │  Storybook │
   └──────────┘     └───────────┘
 ```
 
@@ -70,25 +70,32 @@ als eine einzelne JSON-Datei. Diese Datei speicherst du im Ordner `token-drop/`.
 > **Input:** Figma Variables
 > **Output:** Eine JSON-Datei im `token-drop/`-Ordner
 
-### Schritt 2 — Doppelklick (das Script macht den Rest)
+### Schritt 2 — Export übernehmen und prüfen (Entwicklung)
 
-Du machst Doppelklick auf **"Start Token Sync.command"** im CKW-Ordner.
-Das Script erledigt alles automatisch:
+`token-drop/` dient nur zur Übergabe. Das Repository liest diesen Ordner nicht
+automatisch aus. Die Entwicklung übernimmt den unveränderten Export als
+`packages/tokens/tokens-raw.json` und führt im Projektordner folgende Befehle aus:
 
-1. Es nimmt die neueste JSON-Datei aus `token-drop/`
-2. Es bereitet die Rohdaten auf (bringt sie in ein standardisiertes Format)
-3. Es generiert die fertigen Code-Dateien (`tokens.css` + `tokens.js`)
-4. Es räumt den `token-drop/`-Ordner auf (löscht die verarbeitete Datei)
-5. Es startet Storybook (falls es nicht schon läuft) und öffnet den Browser
+```sh
+pnpm tokens:sync
+pnpm tokens:check
+```
 
-> **Input:** JSON-Datei im `token-drop/`
-> **Output:** `tokens.css` + `tokens.js` — fertig für Entwickler und Storybook
+Der erste Befehl erzeugt die standardisierte Datei `tokens.json` und die
+Ausgaben in `packages/tokens/dist/`. Der zweite prüft die verwendeten CSS-Variablen.
+Danach werden der Explorer und Storybook separat gestartet und verglichen.
 
 ---
 
 ## Wer nutzt die Tokens?
 
-### Storybook (unsere Dokumentation)
+### Blazor-Explorer
+
+Die Seite `/foundations` zeigt die Werte aus `tokens.json`. Beim Erstellen der
+Blazor-Bibliothek werden `tokens.css` und die gemeinsamen Komponentenstile
+übernommen. Deshalb nach einer Änderung den Explorer neu bauen und starten.
+
+### Storybook (React-Referenz)
 
 Storybook ist unsere **Nachschlage-Seite** für das Design System. Es zeigt alle Tokens
 visuell an — Farbpaletten, Schriftmuster, Abstandsskala, Schatten, Rahmen.
@@ -99,15 +106,15 @@ Designer und Entwickler finden hier:
 - Welche Farbe steckt dahinter?
 - Wie sieht eine Schriftgrösse auf Desktop vs. Mobile aus?
 
-Storybook aktualisiert sich automatisch wenn die Pipeline gelaufen ist.
+Die veröffentlichte Storybook-Seite ändert sich erst mit einer neuen Bereitstellung.
 
 ### Produkte (z.B. MyCKW)
 
 Entwickler binden die `tokens.css` in ihr Projekt ein. Danach können sie Tokens
 als CSS-Variablen verwenden, z.B. `var(--interactive-primary)` für die Buttonfarbe.
 
-Wenn sich eine Farbe in Figma ändert → Pipeline läuft → CSS wird aktualisiert →
-alle Produkte die sie verwenden bekommen die Änderung automatisch.
+Bestehende Produkte erhalten Änderungen erst, wenn sie das aktualisierte NuGet-
+oder npm-Paket übernehmen und die Anwendung neu bereitgestellt wird.
 
 ---
 
@@ -126,8 +133,7 @@ Primitive Tokens sind die **direkten Werte** — die Farbtöpfe im Lager.
 | Grau/800       | `#232623` | Fast Schwarz     |
 | Neutrals/White | `#ffffff` | Reines Weiss     |
 
-Es gibt **8 Farbgruppen** (Grün, Grau, Khaki, Blau, Gelb, Orange, Violett, Neutrals)
-mit jeweils 11 Abstufungen (50 bis 900) — insgesamt 79 Farbwerte.
+Die Palette enthält Grün, Grau, Khaki, Blau, Gelb, Orange, Violett und neutrale Farben.
 
 Dazu kommen Abstände, Rahmen-Radien, Rahmen-Stärken, Schatten, ein Verlauf
 und die Schriftart Gotham.
@@ -141,10 +147,10 @@ Sie sind die Etiketten auf den Farbtöpfen: "Diese Farbe ist für Buttons."
 | --------------------- | -------------- | ------------------------------------------ |
 | `interactive-primary` | Grün/600       | Primäre Interaktionsfarbe (Buttons, Links) |
 | `text-primary`        | Grau/800       | Haupttext-Farbe                            |
-| `background-default`  | Neutrals/White | Standard-Hintergrund                       |
+| `background-card`     | Neutrals/White | Hintergrund einer Karte                    |
 | `status-error-text`   | Orange/600     | Fehler-Text                                |
 
-Es gibt **76 semantische Farb-Tokens** in 7 Kategorien:
+Die semantischen Farben sind nach ihrem Zweck gruppiert:
 Text, Interaktiv, Hintergrund, Rahmen, Status, Chart und Dekorativ.
 
 ### Die Verbindung
@@ -178,9 +184,9 @@ wissen, welcher genaue Grünton gemeint ist. Das entscheidet das Design System.
 
 ---
 
-## Dark Mode — von Anfang an vorbereitet
+## Dark Mode — noch nicht verfügbar
 
-Unser System ist technisch für Dark Mode vorbereitet, **auch wenn es noch keinen gibt**.
+Die Trennung von Farbe und Zweck erleichtert einen späteren Dark Mode.
 
 ### Wie funktioniert das?
 
@@ -190,11 +196,10 @@ Sobald in Figma ein Dark Mode definiert wird, kommt ein zweiter Satz dazu:
 | Token                 | Light Mode        | Dark Mode (Zukunft)          |
 | --------------------- | ----------------- | ---------------------------- |
 | `text-primary`        | Grau/800 (dunkel) | z.B. Grau/100 (hell)         |
-| `background-default`  | Weiss             | z.B. Grau/900 (fast schwarz) |
+| `background-card`     | Weiss             | z.B. Grau/900 (fast schwarz) |
 | `interactive-primary` | Grün/600          | z.B. Grün/300                |
 
-Das Schöne daran: **Die Produkte und Komponenten müssen dafür nicht angepasst werden.**
-Sie verwenden weiterhin `text-primary` — nur der Wert dahinter ändert sich je nach Modus.
+Komponenten könnten weiterhin `text-primary` verwenden. Nur der Wert dahinter würde sich je nach Modus ändern.
 
 > Stell dir einen Lichtschalter vor: Die Etiketten auf den Farbtöpfen bleiben gleich,
 > aber die Farbtöpfe selbst werden ausgetauscht.
@@ -203,8 +208,8 @@ Sie verwenden weiterhin `text-primary` — nur der Wert dahinter ändert sich je
 
 1. Dark Mode-Werte in Figma definieren (in den Figma Variables)
 2. Export via Tokens Studio (wie gewohnt)
-3. Pipeline laufen lassen (wie gewohnt)
-4. Fertig — die Code-Dateien enthalten dann automatisch beide Modi
+3. Die Verarbeitung und die CSS-Ausgabe um das zweite Farbschema erweitern
+4. Beide Modi im Explorer und in Storybook prüfen, auch auf ausreichenden Kontrast
 
 ---
 
@@ -214,8 +219,9 @@ Icons laufen ähnlich, aber ohne Tokens Studio: Designer legen neue Icons in Fig
 Icon-Dropzone. Wer im Team den Claude-Skill `add-icons-to-figma` betreut (die Rolle "Icon-Verantwortliche"), lässt sie prüfen und
 einsortieren. Mit dem Schritt "Sync to code" landen die fertigen Icons (Status "Ready") als
 SVG-Dateien im Ordner `packages/icons/svg`. Daraus erzeugt `pnpm icons:generate` die
-React-Komponenten. Storybook zeigt sie automatisch an, und beim nächsten Release gibt es sie
-im npm-Paket `@ckwag/elements-icons`.
+React-Komponenten. Für Blazor erzeugt `node scripts/generate-blazor-icons.mjs`
+aus denselben Dateien Razor-Komponenten. Im Explorer findest du sie unter `/icons`.
+Die Blazor-Preview und das npm-Paket `@ckwag/elements-icons` werden getrennt veröffentlicht.
 
 Wird ein Icon umbenannt oder zusammengelegt, funktioniert der alte Name weiter (Alias), bis
 die nächste Hauptversion erscheint. So geht bei Produkten nichts kaputt.
@@ -230,11 +236,11 @@ Die ausführliche Anleitung (Regeln für Icons, alle Werkzeuge, Dateiformate, Fe
 | Frage                                | Antwort                                                                  |
 | ------------------------------------ | ------------------------------------------------------------------------ |
 | **Wo werden Tokens definiert?**      | In Figma (Variables)                                                     |
-| **Wie kommen sie in den Code?**      | Export via Tokens Studio → `token-drop/` → Doppelklick → fertig          |
-| **Wo kann ich sie nachschlagen?**    | In Storybook (Foundations-Seiten)                                        |
-| **Was wenn sich eine Farbe ändert?** | Neuer Export → Doppelklick → Storybook zeigt die Änderung                |
+| **Wie kommen sie in den Code?**      | Export übernehmen und `pnpm tokens:sync` ausführen                       |
+| **Wo kann ich sie nachschlagen?**    | Im Explorer und in Storybook unter Foundations                           |
+| **Was wenn sich eine Farbe ändert?** | Neu exportieren, Ausgaben erstellen und in beiden Ansichten prüfen       |
 | **Warum zwei Ebenen?**               | Primitiv = Rohmaterial, Semantisch = Bedeutung. Flexibel und konsistent. |
-| **Ist Dark Mode möglich?**           | Ja, vorbereitet. Nur Figma-Werte definieren → Pipeline → fertig.         |
+| **Ist Dark Mode möglich?**           | Noch nicht. Die Pipeline verarbeitet aktuell nur das helle Farbschema.   |
 | **Wie viele Tokens gibt es?**        | Ändert sich mit jedem Export; aktuelle Liste in Storybook (Foundations)  |
 
 ---
@@ -244,7 +250,6 @@ Die ausführliche Anleitung (Regeln für Icons, alle Werkzeuge, Dateiformate, Fe
 ```
 1.  Figma öffnen → Tokens ändern/hinzufügen
 2.  Tokens Studio Plugin → Export als JSON
-3.  JSON-Datei in den Ordner  ckw-elements/token-drop/  speichern
-4.  Doppelklick auf "Start Token Sync.command"
-5.  Lehne dich zurück — Pipeline läuft, Storybook öffnet sich, Änderungen sind sichtbar ✓
+3.  JSON-Datei in token-drop/ ablegen und der Entwicklung übergeben
+4.  Nach der Verarbeitung die Änderungen im Explorer und in Storybook vergleichen
 ```

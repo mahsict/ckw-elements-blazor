@@ -3,7 +3,11 @@ name: build-component
 description: Builds a new component for the CKW Elements design system, first in the CKW Elements Figma file, then as React code in packages/components, benchmarked against shadcn/ui and built best practice with CKW tokens only. Use when Janosch asks to build or add a component, e.g. "lass uns den Badge bauen", "neue Komponente Select", "bau mir eine Checkbox ins Design System", "add a Modal component".
 ---
 
-# Build a CKW Elements component
+# Build a CKW Elements React reference component
+
+This workflow covers Figma and the React reference. For a native Blazor port, follow
+`MIGRATION.md` and `AGENTS.md` instead. Porting existing components does not require
+creating new Figma components or adding React dependencies to a Blazor app.
 
 Goal: the component is built **best practice** (not copied 1:1 from how MyCKW happens to draw it), uses **only CKW
 tokens**, looks modern, and has been **compared with shadcn/ui** before it is built. Keep it lean: two stops where

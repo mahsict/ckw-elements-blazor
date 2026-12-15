@@ -3,7 +3,7 @@
  *
  * Uses only semantic design tokens from @ckwag/elements-tokens.
  * Variants: Info, Success, Warning, Error.
- * Flat surface: 1px border-soft, no shadow.
+ * Flat surface: 1px border-light, no shadow.
  * Optional actions slot below the body (Figma `Actions` slot + `Show Actions`).
  * Responsive behavior follows the Figma Desktop/Mobile variants by default.
  *

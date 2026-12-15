@@ -1,12 +1,19 @@
 # Adding and maintaining icons
 
-How a new icon gets from a designer's Figma file into `@ckwag/elements-icons`, what every script in between does, and
+How a new icon gets from a designer's Figma file into the React reference `@ckwag/elements-icons`, what every script in between does, and
 which guarantees the pipeline gives you. Read this before you touch `svg/`, `aliases.json` or `src/index.tsx`.
 
 **In one sentence:** designers drop icons into a Figma dropzone, a Claude skill checks and files them in the Figma icon
 index and marks them _Ready_, a nightly GitHub Action (`icons-sync.yml`) copies the _Ready_ icons into `svg/` and opens
 a pull request, and `pnpm icons:generate` turns those SVG files into the React components. A developer reviews and
 merges. CI refuses any state where code and SVGs differ.
+
+**Blazor fork:** the inherited sync workflow stages only the React package and
+its release note. After SVG, manifest or alias changes, run
+`node scripts/generate-blazor-icons.mjs` from the repository root and include
+the generated Razor icons and catalog in the change. Check with
+`node scripts/generate-blazor-icons.mjs --check` and inspect `/icons` in the
+Explorer. Blazor previews ship separately from the npm release described below.
 
 ## 1. The big picture
 
@@ -53,7 +60,7 @@ The Figma file is "CKW Elements" (key `wGx1Y74QZIsy40UATyN6bI`), page "Assets", 
 process does not depend on one person's machine or Claude setup.
 
 A maintainer needs Claude Code in a checkout of this repository (the skill loads from `.claude/skills`), the Figma MCP
-server connected with their own Figma account (edit access to the CKW Elements file), Node 20+, pnpm 10+, and write
+server connected with their own Figma account (edit access to the CKW Elements file), Node 22+, pnpm 10+, and write
 access to this repository. The skill ends with no commit or push unless the maintainer asks.
 
 The sync needs a Figma personal access token with scope `file_content:read` (read access to the CKW Elements file). In

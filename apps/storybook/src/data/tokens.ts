@@ -129,7 +129,7 @@ function isLeaf(node: unknown): node is { $value: string; $type: string } {
 }
 
 // ============================================
-// Primitive Colors (8 groups, 79 + 2 neutrals)
+// Primitive Colors
 // ============================================
 
 /**
@@ -177,7 +177,7 @@ function buildPrimitiveColors(): ColorGroup[] {
 export const primitiveColors: ColorGroup[] = buildPrimitiveColors();
 
 // ============================================
-// Semantic Colors (76 tokens, 7 categories)
+// Semantic Colors
 // ============================================
 
 /**
@@ -235,7 +235,7 @@ function buildSemanticColors(): SemanticColorCategory[] {
 export const semanticColors: SemanticColorCategory[] = buildSemanticColors();
 
 // ============================================
-// Typography Styles (28 styles, 8 categories)
+// Typography Styles
 // ============================================
 
 /**
@@ -390,7 +390,7 @@ function buildTypographyCategories(): TypographyCategory[] {
 export const typographyCategories: TypographyCategory[] = buildTypographyCategories();
 
 // ============================================
-// Spacing Tokens (15)
+// Spacing Tokens
 // ============================================
 
 /**
@@ -434,7 +434,7 @@ function buildSpacingTokens(): SpacingToken[] {
 export const spacingTokens: SpacingToken[] = buildSpacingTokens();
 
 // ============================================
-// Shadow Tokens (5)
+// Shadow Tokens
 // ============================================
 
 const SHADOW_ORDER = ['xs', 's', 'm', 'l', 'xl'];
@@ -455,7 +455,7 @@ function buildShadowTokens(): ShadowToken[] {
 export const shadowTokens: ShadowToken[] = buildShadowTokens();
 
 // ============================================
-// Border Radius Tokens (7)
+// Border Radius Tokens
 // ============================================
 
 const BORDER_RADIUS_ORDER = ['none', 'xs', 's', 'm', 'l', 'xl', 'full'];
@@ -476,7 +476,7 @@ function buildBorderRadiusTokens(): BorderRadiusToken[] {
 export const borderRadiusTokens: BorderRadiusToken[] = buildBorderRadiusTokens();
 
 // ============================================
-// Border Weight Tokens (4)
+// Border Weight Tokens
 // ============================================
 
 const BORDER_WEIGHT_ORDER = ['none', 's', 'm', 'l'];
@@ -497,7 +497,7 @@ function buildBorderWeightTokens(): BorderWeightToken[] {
 export const borderWeightTokens: BorderWeightToken[] = buildBorderWeightTokens();
 
 // ============================================
-// Gradient Token (1)
+// Gradient Token
 // ============================================
 
 export const gradientToken = {

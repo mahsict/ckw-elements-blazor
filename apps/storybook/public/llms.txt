@@ -1,6 +1,6 @@
-# CKW Elements
+# CKW Elements — React reference
 
-CKW Elements is CKW's design system for React applications. It ships design tokens, icons, and React components as npm packages.
+This Storybook documents CKW's React components and shared tokens. For native Blazor Interactive Server components see the fork's MIGRATION.md, not these npm instructions.
 
 ## Primary Resources
 
@@ -18,7 +18,7 @@ CKW Elements is CKW's design system for React applications. It ships design toke
 
 - `@ckwag/elements-tokens`: CSS custom properties, JavaScript token exports, and DTCG JSON.
 - `@ckwag/elements-icons`: React SVG icons (24px, `currentColor`). Use named imports such as `IconSearch`. Names are kebab-case (`arrow-left-circle-filled`); renamed icons stay available as deprecated aliases until the next major version.
-- `@ckwag/elements`: React components that use CKW semantic tokens: Badge, Button, InlineMessage, InputField, LoadingSpinner, PasswordInput, SegmentedControl, Select.
+- `@ckwag/elements`: Badge, Button, Card and its subcomponents, Checkbox, CheckboxGroup, InlineMessage, InputField, KeyValueList, KeyValueItem, LoadingSpinner, PasswordInput, RadioGroup, SegmentedControl, Select and TextLink.
 
 ## Core Rules
 
@@ -39,7 +39,6 @@ npm install @ckwag/elements-tokens @ckwag/elements-icons @ckwag/elements
 import React from 'react';
 import { IconSearch } from '@ckwag/elements-icons';
 import { Button, InlineMessage, InputField, Select } from '@ckwag/elements';
-import '@ckwag/elements-tokens/tokens.css';
 ```
 
 ```css

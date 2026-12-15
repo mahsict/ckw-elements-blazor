@@ -1,12 +1,27 @@
 # Release Process
 
-For the separate NuGet workflow, see [Blazor Preview Package](#blazor-preview-package).
-Publishing a GitHub Release `vX.Y.Z` sets the version
+This fork distributes **`Ckw.Elements.Blazor` previews via GitHub Packages**.
+The publish job succeeded for `blazor-v0.1.0-preview.2`. See
+[consumer setup](./MIGRATION.md#consumer-setup) to install it. A tag on its own
+does not prove that a package was published.
+
+## Blazor Preview Package
+
+The `Publish Blazor preview` workflow runs on pushes of `blazor-v*-preview.*`
+tags in `mahsict/ckw-elements-blazor`, not on ordinary branch pushes or GitHub
+Releases. It does not deploy the Explorer or publish to nuget.org.
+The tag must exactly match the version in the Razor project. See
+[publishing a new preview](#publishing-a-new-preview) for maintainer steps.
+
+## Upstream React and npm releases
+
+The rest of the npm process describes the inherited CKWAG workflows, not a
+way to release Blazor. Publishing a GitHub Release `vX.Y.Z` sets the version
 of all three public packages and publishes them to npm. Release notes are
 hand-written Markdown files in `.changeset/`; the Changesets CLI is not
 installed.
 
-## Public Packages
+## Public npm packages
 
 Only these packages are published to npm:
 
@@ -16,7 +31,7 @@ Only these packages are published to npm:
 
 `@ckwag/elements-storybook` is private documentation.
 
-## Pull Request Workflow
+## npm pull request workflow
 
 1. For public token, icon or component changes, add a note in
    `.changeset/<kebab-name>.md`:
@@ -35,17 +50,17 @@ Only these packages are published to npm:
 Documentation-only, Storybook-only and dev-dependency changes do not need a
 note unless they affect package usage, exports, or release notes.
 
-## Distribution Channels
+## npm distribution channels
 
 | Channel | npm dist-tag | Trigger                          | Install command                   |
 | ------- | ------------ | -------------------------------- | --------------------------------- |
 | Stable  | `latest`     | GitHub Release (`v*` tag)        | `npm install @ckwag/elements`     |
-| Dev     | `dev`        | Push to `main` (package changes) | `npm install @ckwag/elements@dev` |
+| Dev     | `dev`        | Successful CI on `main`          | `npm install @ckwag/elements@dev` |
 
 ### Dev Channel
 
-Every push to `main` that touches `packages/` automatically publishes a
-pre-release version to npm under the `dev` dist-tag. The version format is
+`publish-dev.yml` runs after a successful `CI` workflow on `main`, without
+a package-path filter. Publication requires npm trusted publishing. The version format is
 `<base>-dev.<short-sha>` (e.g. `0.1.0-dev.a3f7b2c`).
 
 Install the latest development build:
@@ -71,7 +86,7 @@ when a GitHub Release is published:
    component and story tests (`pnpm test`), validates the release and publishes
    them to npm under `latest`.
 
-## Blazor Preview Package
+## Publishing a new preview
 
 `Ckw.Elements.Blazor` targets GitHub Packages, not nuget.org. Enable Actions in
 the fork before pushing a tag. Do **not** publish a GitHub Release for this tag:
@@ -93,7 +108,7 @@ to push the exact artifact to `https://nuget.pkg.github.com/mahsict/index.json`.
 Confirm the publish job succeeded before installing from the feed. Never move a
 published tag or overwrite a version. For local installation see `MIGRATION.md`.
 
-## Trusted Publishing
+## npm trusted publishing
 
 Each public package must have a GitHub Actions trusted publisher configured on
 npm for the workflow that publishes it. In each package's npm settings, add
@@ -109,7 +124,7 @@ Set up the dev publishers shortly before merging a change to `main`, and the
 stable publishers shortly before publishing a GitHub Release. GitHub Actions
 publishes with npm provenance enabled; no npm publishing token is needed.
 
-## Local Validation
+## Local npm validation
 
 | Command                 | Purpose                                         |
 | ----------------------- | ----------------------------------------------- |

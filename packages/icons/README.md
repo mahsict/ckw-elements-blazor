@@ -1,6 +1,8 @@
 # @ckwag/elements-icons
 
-CKW Elements SVG icon set for React applications.
+CKW Elements SVG icons for React. The Blazor preview generates its own Razor
+icons from the same SVG sources. In Blazor, import `Ckw.Elements.Blazor.Icons`
+and use `<IconSearch />` without installing this npm package.
 
 ## Installation
 

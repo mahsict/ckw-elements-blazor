@@ -1,6 +1,9 @@
 # CKW Elements — Component Building Skill
 
-Build React components using CKW Elements tokens. Every visual property references a token.
+Build React components using CKW Elements tokens. For Razor components, use
+the Blazor migration guide instead. Prefer the existing `Card` from
+`@ckwag/elements` for standard cards. The custom panel below illustrates
+token usage; its props are not the public `Card` API.
 
 ## Setup
 
@@ -17,14 +20,14 @@ import React from 'react'; // REQUIRED in all TSX files
 ```tsx
 import React from 'react';
 
-interface CardProps {
+interface PanelProps {
   title: string;
   children: React.ReactNode;
   variant?: 'default' | 'highlighted';
 }
 
 /** Displays content in a bordered container. */
-export function Card({ title, children, variant = 'default' }: CardProps) {
+export function Panel({ title, children, variant = 'default' }: PanelProps) {
   return (
     <div
       style={{
@@ -82,7 +85,7 @@ export function Card({ title, children, variant = 'default' }: CardProps) {
 | ---------------------- | ----------------------------- | ------------------------- | --------------------------------- |
 | Card                   | `--background-card`           | `--border-light`          | `--text-primary`                  |
 | Card (selected)        | `--background-active`         | `--border-active`         | `--text-primary`                  |
-| Input                  | `--background-input`          | `--border-medium`         | `--text-primary`                  |
+| Input                  | `--background-input`          | `--border-strong`         | `--text-primary`                  |
 | Input (focused)        | `--background-input`          | `--border-active`         | `--text-primary`                  |
 | Input (error)          | `--background-input`          | `--status-error-border`   | `--status-error-text`             |
 | Inline message         | `--background-card`           | status rail token         | `--text-primary`                  |
@@ -101,9 +104,9 @@ export function Card({ title, children, variant = 'default' }: CardProps) {
 
 | Context                 | Token                                            |
 | ----------------------- | ------------------------------------------------ |
-| Inside buttons          | `--spacing-s` vertical, `--spacing-l` horizontal |
-| Inside cards            | `--spacing-l` to `--spacing-xl`                  |
-| Inside inputs           | `--spacing-s` vertical, `--spacing-m` horizontal |
+| Inside buttons          | `--spacing-l` horizontal for large text buttons  |
+| Inside cards            | `--spacing-m` or `--spacing-xl` including border |
+| Inside inputs           | `--spacing-m` horizontal                        |
 | Between form fields     | `--spacing-l`                                    |
 | Between sections        | `--spacing-2xl` to `--spacing-4xl`               |
 | Between inline elements | `--spacing-xs` to `--spacing-s`                  |

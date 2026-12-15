@@ -1,15 +1,17 @@
-# AGENTS.md — ckw-elements Monorepo
+# AGENTS.md — CKW Elements for Blazor
 
 Practical reference for AI coding agents. Read this first, then the doc that matches your task:
 
 ## Blazor migration workspace
 
-The replacement is in progress; read `MIGRATION.md` before working on it.
+Treat Blazor as the primary implementation in this fork. Read `MIGRATION.md`
+for setup, API mappings and open parity checks. This is a preview; do not
+assume that every React story has a native equivalent.
 `Ckw.Elements.Blazor.slnx` targets net10.0/net11.0. Native components live in
 `src/Ckw.Elements.Blazor`, the Interactive Server explorer in
 `apps/Ckw.Elements.Explorer`, bUnit tests in `tests/Ckw.Elements.Blazor.Tests` and
 browser tests in `tests/Ckw.Elements.Blazor.BrowserTests`.
-Run `dotnet build Ckw.Elements.Blazor.slnx -c Release` and
+Use the SDK selected by `global.json`. Run `dotnet build Ckw.Elements.Blazor.slnx -c Release` and
 `dotnet test tests/Ckw.Elements.Blazor.Tests -c Release`; both runtimes are needed.
 Browser tests (Playwright + axe, real Kestrel host):
 `CKW_BROWSER_CHANNEL=chrome dotnet test tests/Ckw.Elements.Blazor.BrowserTests -c Release`.
@@ -17,6 +19,15 @@ Browser tests (Playwright + axe, real Kestrel host):
 `node scripts/check-css-vars.mjs` also checks the Blazor-only CSS against tokens.
 CI job `blazor` (`.github/workflows/ci.yml`) runs all of these plus `dotnet format --verify-no-changes`.
 Do not edit `src/Ckw.Elements.Blazor/Icons/Generated` by hand.
+
+Run `dotnet run --project apps/Ckw.Elements.Explorer -f net11.0 --launch-profile http`
+to inspect `/`, `/usage`, `/icons` and `/foundations` at `http://localhost:5261`.
+Preserve `InteractiveServer` at the host boundary. Follow `CkwComponent`,
+`Forms/FieldControl.cs` and the existing Razor components for `ChildContent`,
+PascalCase parameters, `@bind-Value` and `EditForm` integration. Check the
+corresponding React API and story before porting behavior; do not copy JSX into Razor.
+After SVG or alias changes, run `node scripts/generate-blazor-icons.mjs` and
+include its generated files. For .NET-only work the tracked token CSS is sufficient.
 
 Retain the React reference and existing token pipeline until migration parity is
 approved. The RCL currently stages existing component CSS and generated token CSS
@@ -28,19 +39,21 @@ The React-specific rules below apply to the retained reference, not to Razor/C#.
 
 | Task                             | Read                                                         |
 | -------------------------------- | ------------------------------------------------------------ |
-| Architecture, build internals    | `ARCHITECTURE.md`                                            |
+| Blazor setup and API mapping     | `MIGRATION.md`, `src/Ckw.Elements.Blazor/README.md`          |
+| React and token architecture     | `ARCHITECTURE.md` (verify against current scripts)           |
 | Token pipeline (German, non-dev) | `PIPELINE.md`                                                |
 | Design identity and key tokens   | `DESIGN.md`                                                  |
 | Known bugs and constraints       | `KNOWN_ISSUES.md`                                            |
 | Publishing and release channels  | `RELEASE.md`                                                 |
 | Consumer-facing agent docs       | `llms.txt`, `apps/storybook/public/llms*.txt`, `skills/*.md` |
 
-When docs disagree, the code wins: `packages/*/src`, `package.json` files and `.github/workflows/*`.
+When docs disagree, the code wins: `src/`, `apps/`, `tests/`, `*.csproj`, `global.json`,
+`packages/*/src`, `package.json` files and `.github/workflows/*`.
 Fix the stale doc in the same pull request (see [Keeping Docs in Sync](#keeping-docs-in-sync)).
 
 ---
 
-## Commands
+## React and shared asset commands
 
 | What                                          | Command                                                                                    |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -61,9 +74,9 @@ Fix the stale doc in the same pull request (see [Keeping Docs in Sync](#keeping-
 | Check formatting (CI)                         | `pnpm format:check`                                                                        |
 | Start Storybook dev server                    | `pnpm --filter @ckwag/elements-storybook run dev`                                          |
 | Build Storybook for deployment                | `pnpm --filter @ckwag/elements-storybook run build`                                        |
-| Full release validation                       | `pnpm release:validate`                                                                    |
+| npm release validation                        | `pnpm release:validate`                                                                    |
 | Validate Figma Code Connect templates         | `pnpm figma:parse`                                                                         |
-| Build all packages                            | `pnpm -r run build`                                                                        |
+| Build the pnpm workspace                      | `pnpm -r run build`                                                                        |
 
 Engine requirements: **Node >= 22** (Style Dictionary 5 needs it for the token build), **pnpm >= 10**.
 CI runs Node 22. The pnpm version is pinned by `packageManager` in the root `package.json`; newer
@@ -80,7 +93,7 @@ approval of visual changes via the required `UI Tests` status; visual changes al
 job. See [Visual regression review](README.md#visual-regression-review) for setup, required checks
 and fork limitations. Storybook deployment waits for the full CI workflow, including Chromatic.
 
-Tests run in a real Chromium (Vitest browser mode with Playwright), never in jsdom:
+React tests run in real Chromium (Vitest browser mode with Playwright), never in jsdom:
 
 - **Component tests** — `packages/components/src/<Component>/<Component>.test.tsx`, written with Testing Library
   queries and `userEvent` from `vitest/browser` (real browser events). `axe` from `src/test/axe.ts` checks
@@ -94,14 +107,18 @@ Tests run in a real Chromium (Vitest browser mode with Playwright), never in jsd
 
 No ESLint is configured; the `lint` scripts are placeholders. Do not add ESLint unless explicitly asked.
 
-### Definition of Done
+### React and shared asset checks
 
-Run what CI runs before you open a pull request. The full set, in CI order:
+Run the applicable CI checks before opening a pull request. For the reference workspace:
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm icons:check
+pnpm docs:check
 pnpm format:check
 pnpm typecheck
+node scripts/generate-icon-code-connect.mjs
+git diff --exit-code packages/icons/code-connect/
 pnpm --filter @ckwag/elements-tokens run build
 pnpm tokens:check
 pnpm test
@@ -111,7 +128,7 @@ pnpm release:check
 pnpm release:pack
 ```
 
-For a docs-only change, `pnpm format:check` is enough. For component work, also open the
+For prose-only changes, run `pnpm format:check` and `pnpm docs:check`. For React component work, also open the
 component in Storybook and check every story renders.
 
 ---
@@ -119,7 +136,11 @@ component in Storybook and check every story renders.
 ## Monorepo Structure
 
 ```
-ckw-elements/                       # pnpm workspaces root ("type": "module")
+ckw-elements-blazor/                # .NET solution and pnpm workspace
+├── Ckw.Elements.Blazor.slnx        # .NET library, Explorer and tests
+├── src/Ckw.Elements.Blazor/        # Native Razor components and static assets
+├── apps/Ckw.Elements.Explorer/     # Local Interactive Server examples
+├── tests/                          # bUnit and Playwright + axe
 ├── packages/tokens/                # @ckwag/elements-tokens — design tokens (CSS, JS, DTCG JSON)
 ├── packages/icons/                 # @ckwag/elements-icons — React SVG icon set
 ├── packages/components/            # @ckwag/elements — React components
@@ -136,7 +157,7 @@ Dependency direction: `components` → `icons` + `tokens`; `storybook` → all t
 source must not import Storybook code. `packages/components/src/storybook/` holds Storybook-only
 helpers (Figma links, design reference) used by stories; it is not part of the build output.
 
-**Git remote:** `origin` → `https://github.com/CKWAG/ckw-elements.git`
+**Fork:** `mahsict/ckw-elements-blazor`. **Upstream React reference:** `CKWAG/ckw-elements`.
 
 Icons: `packages/icons/svg/*.svg` (+ `manifest.json`) are the source of truth, `src/index.tsx` is generated from
 them (`pnpm icons:generate`) and committed; CI runs `pnpm icons:check`. Never edit `src/index.tsx` or the SVGs by
@@ -198,7 +219,7 @@ tokens-raw.json → transform-tokens.mjs → tokens.json → Style Dictionary v5
 
 ---
 
-## Component Conventions
+## React Component Conventions
 
 ### File anatomy
 
@@ -254,7 +275,7 @@ When adding a component, also:
 
 ---
 
-## Code Style
+## React and JavaScript Code Style
 
 ### Formatting
 
@@ -353,7 +374,7 @@ Only these title CSS classes exist in `docs.css`: `specs-title-4xl`, `specs-titl
 - Use pnpm only. Never commit `package-lock.json` or `yarn.lock`.
 - CI installs with `--frozen-lockfile`: always commit `pnpm-lock.yaml` together with
   `package.json` changes.
-- In-range updates: `pnpm update -r`, then run the full [Definition of Done](#definition-of-done).
+- In-range updates: `pnpm update -r`, then run the [React and shared asset checks](#react-and-shared-asset-checks).
 - Major upgrades (Vite, Style Dictionary, TypeScript, React, Storybook): one per pull request,
   after checking the changelog and peer dependency ranges. For Style Dictionary, diff
   `packages/tokens/dist/*` before and after; the output must not change unintentionally.
@@ -369,9 +390,11 @@ Only these title CSS classes exist in `docs.css`: `specs-title-4xl`, `specs-titl
 
 ## Releases
 
-Releases are tag-driven: publishing a GitHub Release `vX.Y.Z` sets the version of all three
-public packages and publishes them to npm (`.github/workflows/release-packages.yml`). Pushes to
-`main` that touch `packages/` publish a `-dev.<sha>` build under the `dev` dist-tag.
+For Blazor previews use [the NuGet process](./RELEASE.md#blazor-preview-package).
+Do not create a GitHub Release for a Blazor preview tag.
+Upstream, publishing a GitHub Release `vX.Y.Z` sets the version of all three
+public npm packages (`.github/workflows/release-packages.yml`). The inherited
+`publish-dev.yml` listens for successful CI on `main` without a path filter.
 
 For consumer-facing changes to `@ckwag/elements-tokens`, `@ckwag/elements-icons` or
 `@ckwag/elements`, add a hand-written note in `.changeset/<kebab-name>.md`:
@@ -391,6 +414,10 @@ Dev-dependency bumps, Storybook-only and docs-only changes do not need a note.
 ## Keeping Docs in Sync
 
 Agent docs are part of the product. Update them in the same pull request as the code change:
+
+For Blazor, keep `README.md`, `MIGRATION.md`, `src/Ckw.Elements.Blazor/README.md`,
+`llms.txt` and the Explorer's examples consistent with the shipped API and package.
+The following table covers React and shared assets:
 
 | When you…                                  | Update                                                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
@@ -414,7 +441,8 @@ Rules for agent-facing docs:
 
 ## Git and Pull Requests
 
-- Branch from `main`; keep pull requests small and focused (one component or one upgrade).
+- Base Blazor work on `feat/blazor-port` while `main` contains only the React reference.
+  Keep pull requests small and focused (one component or one upgrade).
 - Conventional commit messages: `feat(button): …`, `fix(a11y): …`, `docs: …`, `chore: …`, `ci: …`.
   Mark breaking changes with `!` (`feat!: …`).
 - Never commit secrets. `pnpm figma:publish` reads the Figma token from `FIGMA_ACCESS_TOKEN` or

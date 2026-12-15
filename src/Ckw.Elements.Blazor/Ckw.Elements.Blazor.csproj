@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <PackageId>Ckw.Elements.Blazor</PackageId>
     <Version>0.1.0-preview.2</Version>
-    <Description>CKW Elements components for Blazor Interactive Server.</Description>
+    <Description>Preview of CKW Elements for Blazor Interactive Server on .NET 10 and 11. Includes native Razor components, form controls, SVG icons and token CSS.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/mahsict/ckw-elements-blazor</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>

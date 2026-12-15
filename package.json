@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "license": "Apache-2.0",
-  "description": "CKW Elements Design System — Monorepo",
+  "description": "CKW Elements for Blazor — shared design assets and React reference workspace",
   "scripts": {
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",

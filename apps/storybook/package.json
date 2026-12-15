@@ -2,7 +2,7 @@
   "name": "@ckwag/elements-storybook",
   "version": "0.0.1",
   "private": true,
-  "description": "CKW Elements Design System Documentation",
+  "description": "Storybook reference for CKW Elements React components and shared design assets",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

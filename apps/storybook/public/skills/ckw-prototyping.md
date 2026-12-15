@@ -1,6 +1,7 @@
 # CKW Elements — Prototyping Skill
 
-Use CKW design tokens for all UI output. Never hardcode colors, spacing, or radii.
+Use CKW design tokens for all UI output. The npm setup below is for React.
+Blazor projects use the NuGet static assets described in `MIGRATION.md`.
 
 ## Setup
 
@@ -67,10 +68,10 @@ Use CKW design tokens for all UI output. Never hardcode colors, spacing, or radi
 | Token                  | Value   | Use                    |
 | ---------------------- | ------- | ---------------------- |
 | `--border-radius-xs`   | 2px     | Subtle rounding        |
-| `--border-radius-s`    | 8px     | Cards, inputs, buttons |
-| `--border-radius-m`    | 16px    | Modals, large cards    |
-| `--border-radius-l`    | 24px    | Feature sections       |
-| `--border-radius-full` | 99999px | Pills, avatars         |
+| `--border-radius-s`    | 8px     | Inputs                 |
+| `--border-radius-m`    | 16px    | Modals                 |
+| `--border-radius-l`    | 24px    | Cards                  |
+| `--border-radius-full` | 99999px | Buttons, pills         |
 
 ## Shadows (Elevation)
 
