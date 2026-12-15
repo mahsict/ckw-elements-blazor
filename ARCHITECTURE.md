@@ -7,6 +7,13 @@ This document describes the full architecture of the CKW Elements design system 
 how the workspace is structured, how design tokens flow from Figma into code, how Storybook
 consumes the outputs, and what the step-by-step workflows are for common tasks.
 
+> **Blazor migration in progress.** A native Blazor implementation for .NET 10/11
+> (`Ckw.Elements.Blazor.slnx`: `src/Ckw.Elements.Blazor`, `apps/Ckw.Elements.Explorer`,
+> `tests/Ckw.Elements.Blazor.Tests`, `tests/Ckw.Elements.Blazor.BrowserTests`) is built next to the
+> React packages. It reuses `packages/tokens/dist/tokens.css` and the component CSS in
+> `packages/components/src`, staged into the Razor class library at build time, and generates Razor
+> icons from `packages/icons/svg` with `scripts/generate-blazor-icons.mjs`. See `MIGRATION.md`.
+
 ---
 
 ## Table of Contents

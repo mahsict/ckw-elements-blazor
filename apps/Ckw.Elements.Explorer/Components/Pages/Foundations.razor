@@ -1,0 +1,34 @@
+@page "/foundations"
+@using System.Text.Json
+<PageTitle>CKW Design Tokens</PageTitle>
+<h1>Design Tokens</h1>
+<p>Die Werte stammen direkt aus dem bestehenden DTCG-Export. Farben in Komponenten verwenden semantische Tokens.</p>
+<table>
+    <thead><tr><th>Pfad</th><th>Typ</th><th>Wert</th></tr></thead>
+    <tbody>
+        @foreach (var token in tokens)
+        {
+            <tr><td>@token.Path</td><td>@token.Type</td><td><code>@token.Value</code></td></tr>
+        }
+    </tbody>
+</table>
+@code {
+    private readonly List<(string Path, string Type, string Value)> tokens = [];
+    protected override void OnInitialized()
+    {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Data", "tokens.json"));
+        using var document = JsonDocument.Parse(stream);
+        Visit(document.RootElement, "");
+    }
+    private void Visit(JsonElement node, string path)
+    {
+        if (node.ValueKind != JsonValueKind.Object) return;
+        if (node.TryGetProperty("$value", out var value))
+        {
+            tokens.Add((path, node.TryGetProperty("$type", out var type) ? type.GetString() ?? "" : "", value.ToString()));
+            return;
+        }
+        foreach (var property in node.EnumerateObject())
+            if (!property.Name.StartsWith('$')) Visit(property.Value, path.Length == 0 ? property.Name : $"{path}.{property.Name}");
+    }
+}

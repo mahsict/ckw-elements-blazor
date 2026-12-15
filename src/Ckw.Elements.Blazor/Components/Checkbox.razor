@@ -1,0 +1,33 @@
+@inherits FieldControl<bool?>
+<div class="@Classes("ckw-checkbox", Invalid ? "ckw-checkbox--error" : null, IsDisabled ? "ckw-checkbox--disabled" : null)">
+    <span class="ckw-checkbox__control">
+        <input @attributes="AdditionalAttributes" @ref="Element" class="ckw-checkbox__box" id="@InputId" name="@Name" form="@Form" value="@SubmissionValue" type="checkbox" disabled="@IsDisabled" required="@Required" aria-invalid="@(Invalid ? "true" : Attribute("aria-invalid"))" aria-describedby="@JoinIds(DescribedBy, Group?.DescribedBy)" @bind:get="@(CurrentValue == true)" @bind:set="Changed" />
+        <span class="ckw-checkbox__mark ckw-checkbox__mark--check" aria-hidden="true"><IconCheck Size="16" /></span>
+        <span class="ckw-checkbox__mark ckw-checkbox__mark--minus" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><rect x="2.833" y="11.167" width="18.333" height="1.667" fill="currentColor" /></svg></span>
+    </span>
+    <span class="ckw-checkbox__text">
+        @if (Label is not null || LabelContent is not null)
+        {
+            <label class="ckw-checkbox__label" for="@InputId">@if (LabelContent is not null) { @LabelContent } else { @Label }</label>
+        }
+        @if (Description is not null) { <span class="ckw-input-field__description ckw-checkbox__description" id="@($"{InputId}-description")">@Description</span> }
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <span class="ckw-input-field__error ckw-checkbox__error" id="@($"{InputId}-error")"><IconWarningCircle Size="16" />@ErrorMessage</span>
+        }
+    </span>
+</div>
+@code {
+    /// <summary>Submitted form value when checked.</summary>
+    [Parameter] public string SubmissionValue { get; set; } = "on";
+    [CascadingParameter] private CheckboxGroup? Group { get; set; }
+    /// <inheritdoc />
+    public override bool IsDisabled => Disabled || Group?.IsDisabled == true;
+    /// <inheritdoc />
+    public override bool Invalid => base.Invalid || Group?.Invalid == true;
+    /// <inheritdoc />
+    protected override bool? DefaultWhenUnspecified => false;
+    /// <inheritdoc />
+    protected override bool? NativeResetValue(bool? initial) => initial ?? false;
+    private Task Changed(bool value) => SetValueAsync(value);
+}

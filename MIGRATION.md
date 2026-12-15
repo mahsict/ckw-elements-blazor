@@ -1,0 +1,156 @@
+# Blazor migration (in progress)
+
+The new implementation lives in `src/Ckw.Elements.Blazor`. It targets .NET 10
+and .NET 11 with Interactive Server. The existing React packages and Storybook
+remain the comparison reference; this is **not yet a completed replacement**.
+Do not publish this initial port or treat its visual/behavioral parity as approved.
+
+## Build and local explorer
+
+Use the SDK selected by `global.json`. Contributors need Node/pnpm for the
+existing token pipeline, but NuGet consumers do not.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @ckwag/elements-tokens run build
+node scripts/generate-blazor-icons.mjs
+dotnet build Ckw.Elements.Blazor.slnx -c Release
+dotnet run --project apps/Ckw.Elements.Explorer -f net11.0
+```
+
+Use `-f net10.0` with the corresponding runtime installed. The explorer uses
+Interactive Server and prerenders by default. Select and SegmentedControl use
+small browser modules; Select requires the browser Popover API.
+
+Run component tests on both frameworks:
+
+```sh
+dotnet test tests/Ckw.Elements.Blazor.Tests -c Release
+```
+
+When a target runtime is unavailable, tests can run with an isolated runtime
+pack rather than changing the machine's global runtime installation:
+
+```sh
+dotnet test tests/Ckw.Elements.Blazor.Tests -c Release -r linux-x64 -p:SelfContained=true
+```
+
+Browser tests start the explorer on a real Kestrel port and drive it with
+Microsoft.Playwright, with axe-core accessibility checks (colour contrast
+included, apart from the two token pairs documented in `KNOWN_ISSUES.md`).
+Use an installed Chrome via `CKW_BROWSER_CHANNEL=chrome`, or install the
+Playwright Chromium build once with
+`pwsh tests/Ckw.Elements.Blazor.BrowserTests/bin/Release/net11.0/playwright.ps1 install chromium`:
+
+```sh
+CKW_BROWSER_CHANNEL=chrome dotnet test tests/Ckw.Elements.Blazor.BrowserTests -c Release
+```
+
+The CI job `blazor` in `.github/workflows/ci.yml` runs the icon and CSS
+variable checks, `dotnet format --verify-no-changes`, the build, both test
+projects on .NET 10 and 11, and a local pack (no publication).
+
+The icon generator has a dependency-free drift check:
+
+```sh
+node scripts/generate-blazor-icons.mjs --check
+```
+
+## Consumer setup
+
+The intended local package ID is `Ckw.Elements.Blazor`. No feed publication is
+configured for it. Package after the source assets and project have been built:
+
+```sh
+dotnet pack src/Ckw.Elements.Blazor -c Release -o artifacts/packages
+```
+
+Import `Ckw.Elements.Blazor` and `Ckw.Elements.Blazor.Icons` in `_Imports.razor`.
+Load `_content/Ckw.Elements.Blazor/tokens.css` before
+`_content/Ckw.Elements.Blazor/styles.css`. Use paths relative to the host's base
+path. Configure Interactive Server in the host, not on individual components.
+An installed NuGet package contains its static web assets and does not run Node.
+
+Gotham fonts and CKW logos are not library assets. Consumers must provide fonts
+under their own applicable licenses; the existing NOTICE remains authoritative.
+
+## API translation
+
+| React | Blazor |
+| --- | --- |
+| `children` | `ChildContent` |
+| `className` | `Class` |
+| `variant="primary"` | `Variant="ButtonVariant.Primary"` |
+| `value` / `onValueChange` | `Value` / `ValueChanged`, usually `@bind-Value` |
+| `defaultValue` | `DefaultValue` when `Value` is omitted |
+| Checkbox `checked` | Nullable boolean `Value`; `null` means indeterminate |
+| Checkbox native submitted `value` | `SubmissionValue` |
+| `open` / `onOpenChange` | `Open` / `OpenChanged`, or `@bind-Open` |
+| `visible` / `onVisibilityChange` | `Visible` / `VisibleChanged`, or `@bind-Visible` |
+| `onClick` | `OnClick` |
+| React ref | Component reference and `FocusAsync()` / `Element` |
+| TextLink `asChild` | `LinkTemplate` with attributes and accessible content |
+| Rich labels/descriptions/icons | Named RenderFragment content |
+| Native `aria-*`, `data-*` and other attributes | Unmatched attributes, preserving the control/root destination |
+
+Explicit `Value`, `Open`, or `Visible` means the parent owns that state, including
+an explicit null value. A callback alone does not make a component parent-owned.
+Unbound components maintain internal state initialized from their default.
+
+Inside an `EditForm`, use `@bind-Value` to provide the field expression. When
+passing `Value` and `ValueChanged` separately, also provide `ValueExpression`.
+Validation messages and modified state come from the EditContext. Explicit
+`ErrorText` takes precedence. Standalone fields do not require an EditForm.
+
+```razor
+<EditForm Model="model">
+    <DataAnnotationsValidator />
+    <InputField Label="Name" @bind-Value="model.Name" />
+    <Checkbox Label="Akzeptieren" @bind-Value="model.Accepted" />
+    <Button Type="submit">Speichern</Button>
+</EditForm>
+```
+
+`model.Accepted` is `bool?`. Native form resets restore unbound defaults;
+bound forms remain model-owned and must reset their model explicitly.
+Select option values must be unique and nonempty; use the placeholder for no
+selection. Segment values must be unique and each segment needs an accessible name.
+
+For router-aware links, use a template rather than React-style child cloning:
+
+```razor
+<TextLink Href="/invoices">
+    <ChildContent>Rechnungen</ChildContent>
+    <LinkTemplate Context="link">
+        <NavLink @attributes="link.Attributes">@link.ChildContent</NavLink>
+    </LinkTemplate>
+</TextLink>
+```
+
+Apply both the attributes and content to preserve styling and accessibility.
+Custom templates own their native element reference and focus behavior. Use
+`tokens.layered.css` and `styles.layered.css` instead of the normal stylesheets
+when your application uses cascade layers; do not load both sets.
+
+## Outstanding cutover gates
+
+- The React browser/visual baseline could not run in the current environment:
+  pnpm is missing and permission to install it was denied. Token CSS already
+  present locally is usable for development, but a clean token rebuild remains
+  required before the migration is accepted.
+- The complete Storybook page/playground migration, visual regression baseline,
+  and circuit-lifecycle coverage must pass before removing the old stack. Browser
+  tests with axe cover the explorer pages and the Select, SegmentedControl,
+  PasswordInput, Button and EditForm interactions; they are not yet the full
+  per-story matrix of the React suite. Basic isolated package consumers have
+  been exercised on both actual runtimes; that is not a complete parity review.
+- The complete original variant/example matrix and remaining API edge cases
+  still require parity review.
+- Generated template cleanup and removal of the legacy stack require deletion
+  permission; deletion of `ExampleJsInterop.cs` was denied in this session.
+- The original npm/Figma/Pages workflows have not been cut over; CI runs the
+  Blazor job next to the React checks. This working
+  tree must not be merged as a finished Blazor migration or released as-is.
+
+There is currently no Syncfusion dependency. No new Figma design or external
+publication has been performed.

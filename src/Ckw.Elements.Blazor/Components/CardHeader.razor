@@ -1,0 +1,16 @@
+@inherits CkwComponent
+<div @attributes="AdditionalAttributes" @ref="Element" class="@Classes("ckw-card__header")">
+    @if (Icon is not null) { <span class="ckw-card__icon" aria-hidden="true">@Icon</span> }
+    <div class="ckw-card__header-text">@ChildContent</div>
+    @if (Parent?.Interactive == true && Parent.ShowChevron)
+    {
+        <span class="ckw-card__chevron" aria-hidden="true"><IconChevronRight /></span>
+    }
+</div>
+@code {
+    /// <summary>Heading and description.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Decorative leading icon.</summary>
+    [Parameter] public RenderFragment? Icon { get; set; }
+    [CascadingParameter] private CardContext? Parent { get; set; }
+}

@@ -108,3 +108,21 @@ native bubble, and focuses the trigger instead. Because the native bubble is sup
 `errorText`. Limitation: the browser still focuses the first invalid control it handles itself, so when another
 field of the form is invalid too, that field ends up focused, even if it comes after the Select. Remove the
 workaround if Radix moves focus to the trigger itself.
+
+## Blazor port (`src/Ckw.Elements.Blazor`)
+
+These apply to the native Blazor components described in `MIGRATION.md`, not to the React packages.
+
+- **Select needs the Popover API.** The listbox is a `popover="manual"` element positioned by
+  `wwwroot/js/fields.js` (Chrome/Edge 114+, Safari 17+, Firefox 125+). Older browsers cannot open it.
+- **Select and SegmentedControl need an interactive circuit.** They render during prerendering but their keyboard
+  handling, indicator and positioning start after `OnAfterRenderAsync` connects the JS module. Static SSR pages
+  get markup only.
+- **Required Select focuses the visible trigger** with the same capture-phase `invalid` workaround and the same
+  limitation as the React `Select` above; show the reason with `ErrorText`.
+- **The Radix arrow-key timing above does not apply.** Blazor `SegmentedControl` selects on `keydown`, so
+  Playwright `PressAsync("ArrowRight")` selects directly.
+- **Token contrast.** The browser tests in `tests/Ckw.Elements.Blazor.BrowserTests` exclude the two token pairs
+  from [Token colour contrast below WCAG AA](#token-colour-contrast-below-wcag-aa) for `color-contrast` only
+  (`.ckw-badge--error` and the Select placeholder). Remove the exclusions together with the React ones.
+- **LoadingSpinner brand artwork** keeps the original hardcoded colours of the CKW logo animation, as in React.

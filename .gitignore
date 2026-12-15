@@ -50,3 +50,12 @@ token-drop/*.json
 # Vitest / Storybook test output
 .vitest/
 __screenshots__/
+
+# .NET
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+src/Ckw.Elements.Blazor/wwwroot/generated/
+src/Ckw.Elements.Blazor/wwwroot/tokens.css
+src/Ckw.Elements.Blazor/wwwroot/css/

@@ -1,0 +1,22 @@
+﻿@inherits LayoutComponentBase
+
+<div class="explorer" data-interactive="@(RendererInfo.IsInteractive ? "true" : "false")">
+    <header class="explorer-header">
+        <a href="/">CKW Elements / Blazor</a>
+        <nav aria-label="Dokumentation">
+            <a href="/">Komponenten</a>
+            <a href="icons">Icons</a>
+            <a href="foundations">Design Tokens</a>
+            <a href="usage">Verwendung</a>
+        </nav>
+    </header>
+    <main>
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ein Fehler ist aufgetreten.
+    <a href="." class="reload">Neu laden</a>
+    <span class="dismiss">🗙</span>
+</div>

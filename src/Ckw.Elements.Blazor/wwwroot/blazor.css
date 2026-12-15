@@ -1,0 +1,32 @@
+.ckw-blazor-native-field {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ckw-blazor-select__content {
+  --ckw-select-trigger-width: 0px;
+  --ckw-select-available-height: 100vh;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: none;
+  width: calc(var(--ckw-select-trigger-width) + var(--spacing-s));
+  max-height: var(--ckw-select-available-height);
+  overflow-y: auto;
+}
+
+.ckw-segmented-control:has(> .ckw-segmented-control__indicator[hidden])
+  .ckw-segmented-control__segment[data-state='checked'] {
+  background-color: var(--background-input);
+  box-shadow: var(--shadow-xs);
+}
+
+@media (forced-colors: active) {
+  .ckw-blazor-select__content {
+    border: var(--border-weight-s) solid CanvasText;
+  }
+}

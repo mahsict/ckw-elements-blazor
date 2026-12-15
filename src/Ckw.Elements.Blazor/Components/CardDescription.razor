@@ -1,0 +1,6 @@
+@inherits CkwComponent
+<p @attributes="AdditionalAttributes" @ref="Element" class="@Classes("ckw-card__description")">@ChildContent</p>
+@code {
+    /// <summary>Supporting content below the title.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

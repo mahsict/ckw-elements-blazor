@@ -2,6 +2,29 @@
 
 Practical reference for AI coding agents. Read this first, then the doc that matches your task:
 
+## Blazor migration workspace
+
+The replacement is in progress; read `MIGRATION.md` before working on it.
+`Ckw.Elements.Blazor.slnx` targets net10.0/net11.0. Native components live in
+`src/Ckw.Elements.Blazor`, the Interactive Server explorer in
+`apps/Ckw.Elements.Explorer`, bUnit tests in `tests/Ckw.Elements.Blazor.Tests` and
+browser tests in `tests/Ckw.Elements.Blazor.BrowserTests`.
+Run `dotnet build Ckw.Elements.Blazor.slnx -c Release` and
+`dotnet test tests/Ckw.Elements.Blazor.Tests -c Release`; both runtimes are needed.
+Browser tests (Playwright + axe, real Kestrel host):
+`CKW_BROWSER_CHANNEL=chrome dotnet test tests/Ckw.Elements.Blazor.BrowserTests -c Release`.
+`node scripts/generate-blazor-icons.mjs --check` verifies generated Razor icons, and
+`node scripts/check-css-vars.mjs` also checks the Blazor-only CSS against tokens.
+CI job `blazor` (`.github/workflows/ci.yml`) runs all of these plus `dotnet format --verify-no-changes`.
+Do not edit `src/Ckw.Elements.Blazor/Icons/Generated` by hand.
+
+Retain the React reference and existing token pipeline until migration parity is
+approved. The RCL currently stages existing component CSS and generated token CSS
+as static assets during MSBuild; never edit these staged copies. It must not
+package documentation fonts or logos. No Syncfusion
+dependency, package publication, or explorer deployment is currently introduced.
+The React-specific rules below apply to the retained reference, not to Razor/C#.
+
 | Task                             | Read                                                         |
 | -------------------------------- | ------------------------------------------------------------ |
 | Architecture, build internals    | `ARCHITECTURE.md`                                            |

@@ -1,0 +1,12 @@
+@inherits FieldControl<string?>
+<div @attributes="AdditionalAttributes" @ref="Element" id="@InputId" role="group" class="@FieldClasses("ckw-input-field", "ckw-choice-group")" aria-labelledby="@($"{InputId}-label")" aria-describedby="@DescribedBy" aria-disabled="@(IsDisabled ? "true" : null)">
+    <FieldFrame Field="this" Group="true">
+        <div class="ckw-choice-group__options">
+            <CascadingValue Value="this">@ChildContent</CascadingValue>
+        </div>
+    </FieldFrame>
+</div>
+@code {
+    /// <summary>Individually bound checkboxes.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

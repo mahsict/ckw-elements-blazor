@@ -1,0 +1,15 @@
+@import './css/Badge/Badge.css';
+@import './css/Button/Button.css';
+@import './css/Card/Card.css';
+@import './css/Checkbox/Checkbox.css';
+@import './css/ChoiceGroup/ChoiceGroup.css';
+@import './css/InlineMessage/InlineMessage.css';
+@import './css/InputField/InputField.css';
+@import './css/KeyValueList/KeyValueList.css';
+@import './css/LoadingSpinner/LoadingSpinner.css';
+@import './css/PasswordInput/PasswordInput.css';
+@import './css/RadioGroup/RadioGroup.css';
+@import './css/SegmentedControl/SegmentedControl.css';
+@import './css/Select/Select.css';
+@import './css/TextLink/TextLink.css';
+@import './blazor.css';

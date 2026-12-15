@@ -1,0 +1,16 @@
+@page "/icons"
+<PageTitle>CKW Icons</PageTitle>
+<h1>Icons</h1>
+<label for="icon-search">Icons suchen</label>
+<input id="icon-search" type="search" @bind="search" @bind:event="oninput" />
+<p>@Filtered.Count() Icons</p>
+<div class="icon-grid">
+    @foreach (var name in Filtered)
+    {
+        <div class="icon-tile"><Icon Name="@name" Title="@name" /><code>@name</code><code>&lt;Icon Name="@name" /&gt;</code></div>
+    }
+</div>
+@code {
+    private string search = "";
+    private IEnumerable<string> Filtered => IconCatalog.Components.Keys.Where(name => name.Contains(search, StringComparison.OrdinalIgnoreCase));
+}

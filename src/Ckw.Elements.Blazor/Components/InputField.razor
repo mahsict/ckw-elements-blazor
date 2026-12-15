@@ -1,0 +1,28 @@
+@inherits FieldControl<string?>
+<div class="@FieldClasses("ckw-input-field")">
+    <FieldFrame Field="this">
+        <div class="ckw-input-field__outer">
+            <div class="ckw-input-field__inner">
+                @if (Prefix is not null) { <span class="ckw-input-field__affix" id="@($"{InputId}-prefix")">@Prefix</span> }
+                <input @attributes="AdditionalAttributes" @ref="Element" class="ckw-input-field__input" id="@InputId" name="@Name" form="@Form" type="@Type" placeholder="@Placeholder" disabled="@IsDisabled" required="@Required" aria-invalid="@(Invalid ? "true" : Attribute("aria-invalid"))" aria-describedby="@DescribedBy" @bind:get="CurrentValue" @bind:set="SetValueAsync" @bind:event="oninput" />
+                @if (Suffix is not null) { <span class="ckw-input-field__affix" id="@($"{InputId}-suffix")">@Suffix</span> }
+                @if (Icon is not null) { <span class="ckw-input-field__icon">@Icon</span> }
+            </div>
+        </div>
+    </FieldFrame>
+</div>
+@code {
+    /// <summary>Native input type.</summary>
+    [Parameter] public string Type { get; set; } = "text";
+    /// <summary>Empty-value hint; no default.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+    /// <summary>Text before the input value.</summary>
+    [Parameter] public string? Prefix { get; set; }
+    /// <summary>Text after the input value.</summary>
+    [Parameter] public string? Suffix { get; set; }
+    /// <summary>Trailing content.</summary>
+    [Parameter] public RenderFragment? Icon { get; set; }
+    /// <inheritdoc />
+    protected override string? AdditionalDescriptionIds => JoinIds(
+        Prefix is not null ? $"{InputId}-prefix" : null, Suffix is not null ? $"{InputId}-suffix" : null);
+}

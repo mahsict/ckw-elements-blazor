@@ -19,6 +19,13 @@
 
 ## Overview
 
+> **Blazor migration in progress:** the native .NET 10/11 implementation is in
+> [`src/Ckw.Elements.Blazor`](./src/Ckw.Elements.Blazor), with a local explorer in
+> [`apps/Ckw.Elements.Explorer`](./apps/Ckw.Elements.Explorer). See
+> [the migration guide](./MIGRATION.md) for setup, API mappings, and outstanding
+> cutover gates. The React documentation below remains the reference until parity
+> is approved; this is not yet a completed replacement.
+
 CKW Elements is a design system that bridges Figma and code. Tokens are authored as Figma Variables, exported via Tokens Studio, and transformed into **CSS Custom Properties**, **JavaScript modules**, and **TypeScript declarations** through Style Dictionary v5.
 
 The result: a single source of truth for colors, typography, spacing, borders, shadows, and React components that can be consumed directly from npm packages.
